@@ -1,0 +1,67 @@
+---
+import { withBase } from "../lib/paths";
+import { SITE } from "../lib/site";
+
+const base = import.meta.env.BASE_URL;
+const LINKS = [
+	{ label: "Faire le quiz", path: "/quiz/" },
+	{ label: "Toutes les courses", path: "/courses/" },
+	{ label: "Comparer deux courses", path: "/comparer/" },
+	{ label: "Tirer un WOD", path: "/wod/" },
+	{ label: "Comment on note", path: "/methode/" },
+];
+---
+
+<footer>
+	<div class="container inner">
+		<p><strong>{SITE.name}</strong><br />La station d'avant la première.</p>
+		<ul>
+			{LINKS.map((link) => <li><a href={withBase(base, link.path)}>{link.label}</a></li>)}
+		</ul>
+	</div>
+</footer>
+
+<style>
+	footer {
+		border-top: 1px solid var(--color-line);
+		color: var(--color-text-muted);
+	}
+
+	.inner {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-3) var(--space-5);
+		padding-block: var(--space-4);
+	}
+
+	p {
+		margin: 0;
+	}
+
+	strong {
+		color: var(--color-text);
+		font-family: var(--font-title);
+		font-size: 1.25rem;
+	}
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		text-decoration: none;
+	}
+
+	a:hover {
+		text-decoration: underline;
+	}
+</style>

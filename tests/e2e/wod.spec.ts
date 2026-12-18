@@ -6,12 +6,13 @@ const shared =
 
 const reel = (page: Page, key: string) => page.locator(`[data-reel=${key}]`);
 const relaunch = (page: Page) =>
-	page.getByRole("button", { name: "Relancer la machine" });
+	page.getByRole("button", { name: "Relancer", exact: true });
 
 /** Ouvre une case de la machine et garde une valeur. */
 async function keep(page: Page, label: string, value: string) {
-	await page.locator(".face", { hasText: label }).click();
+	await page.locator(".reel", { hasText: label }).click();
 	await page.locator(".chip", { hasText: value }).first().click();
+	await expect(page.getByRole("dialog")).toBeHidden();
 }
 
 test("la machine tire une séance, et le même lien la redonne", async ({
@@ -54,7 +55,6 @@ test("une case gardée ne bouge plus, le reste change", async ({ page }) => {
 	await page.getByRole("button", { name: "Tirer ma séance" }).click();
 	await expect(page.locator("#seance")).toContainText("Mix");
 	await expect(page.locator("#seance")).toContainText("AMRAP");
-	await expect(page.locator("#seance")).toContainText("Intermédiaire");
 	for (const part of [
 		/course=mix/,
 		/materiel=aucun/,
@@ -66,9 +66,9 @@ test("une case gardée ne bouge plus, le reste change", async ({ page }) => {
 	await expect(page).not.toHaveURL(/cap=/);
 
 	// Garder la durée tirée, libérer le format.
-	await page.getByRole("button", { name: "Garder : Durée" }).click();
-	await expect(reel(page, "cap")).toContainText("Gardé");
-	await page.getByRole("button", { name: "Gardé : Format" }).click();
+	await reel(page, "cap").click();
+	await expect(reel(page, "cap")).toContainText(", gardé");
+	await reel(page, "format").click();
 	const before = new URL(page.url()).searchParams.get("graine");
 	await relaunch(page).click();
 	await expect(page).toHaveURL(/cap=(15|20)/);
@@ -80,7 +80,7 @@ test("une case gardée ne bouge plus, le reste change", async ({ page }) => {
 test("?course=slug garde la course, un slug inconnu non", async ({ page }) => {
 	await page.goto("wod/?course=hyrox-open");
 	await expect(reel(page, "course")).toContainText("HYROX Open solo");
-	await expect(reel(page, "course")).toContainText("Gardé");
+	await expect(reel(page, "course")).toContainText("gardé");
 	await expect(page.locator("#seance")).toHaveCount(0);
 	await page.getByRole("button", { name: "Tirer ma séance" }).click();
 	await expect(page.locator("#seance")).toContainText("HYROX Open solo");
@@ -99,9 +99,7 @@ test("le lien partagé redonne les mêmes exercices et les mêmes réglages", as
 	await expect(reel(page, "course")).toContainText("HYROX Open solo");
 	await expect(reel(page, "cap")).toContainText("20 min");
 	await expect(reel(page, "format")).toContainText("For Time");
-	await expect(page.locator("#seance")).toContainText(
-		"Échauffement proposé : 5 min",
-	);
+	await expect(page.locator("#seance")).toContainText("5 min d'échauffement");
 	const names = await page.locator("#seance .name").allTextContents();
 	expect(names.length).toBeGreaterThanOrEqual(3);
 	await page.reload();
@@ -148,15 +146,53 @@ test("sans animation, la séance arrive tout de suite", async ({ page }) => {
 	await expect(page.locator("#seance")).toBeVisible({ timeout: 700 });
 });
 
-test("les zones tactiles font au moins 44 px", async ({ page }) => {
+test("chaque étape du jeu tient dans l'écran d'un téléphone", async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 390, height: 664 });
+	await page.clock.install({ time: new Date("2026-11-20T10:00:00Z") });
+	const check = async () => {
+		const extra = await page.evaluate(
+			() => document.documentElement.scrollHeight - window.innerHeight,
+		);
+		expect(extra).toBeLessThanOrEqual(0);
+		for (const target of await page
+			.locator("main button:visible, .level:visible, summary:visible")
+			.all()) {
+			const box = await target.boundingBox();
+			expect(box?.height).toBeGreaterThanOrEqual(44);
+			expect(box?.width).toBeGreaterThanOrEqual(44);
+		}
+	};
+	await page.goto("wod/");
+	await expect(
+		page.getByRole("button", { name: "Tirer ma séance" }),
+	).toBeEnabled();
+	await check();
+	await reel(page, "format").click();
+	await check();
+
 	await page.goto(shared);
 	await expect(relaunch(page)).toBeEnabled();
-	await page.locator(".face", { hasText: "Format" }).click();
-	for (const target of await page
-		.locator(".machine button, .level, .chip, #seance summary, .share button")
-		.all()) {
-		const box = await target.boundingBox();
-		expect(box?.height).toBeGreaterThanOrEqual(44);
-		expect(box?.width).toBeGreaterThanOrEqual(44);
-	}
+	await check();
+	await page.getByRole("button", { name: "Lancer", exact: true }).click();
+	await expect(page.locator(".digits")).toBeVisible();
+	await check();
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+	await page.clock.fastForward(21 * 60_000);
+	await expect(page.locator(".bravo")).toBeVisible();
+	await check();
+
+	await page.getByRole("button", { name: "Nouvelle séance" }).click();
+	await expect(
+		page.getByRole("button", { name: "Tirer ma séance" }),
+	).toBeVisible();
+});
+
+test("« Arrêter » ramène à la séance, minuteur à zéro", async ({ page }) => {
+	await page.goto(shared);
+	await page.getByRole("button", { name: "Lancer", exact: true }).click();
+	await page.getByRole("button", { name: "Arrêter" }).click();
+	await expect(relaunch(page)).toBeVisible();
+	await expect(page.locator(".digits")).toBeHidden();
 });

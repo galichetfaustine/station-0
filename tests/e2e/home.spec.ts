@@ -8,14 +8,17 @@ test("l'accueil affiche le nom et la promesse", async ({ page }) => {
 	await expect(page.getByText("notées de 1 à 5")).toBeVisible();
 });
 
-test("l'accueil mène au catalogue par une seule action", async ({ page }) => {
+test("l'accueil mène au quiz, ou directement aux courses", async ({ page }) => {
 	await page.goto("./");
 	await expect(page.locator("main .button")).toHaveCount(1);
-	await page.getByRole("link", { name: "Voir les courses" }).click();
+	await page.getByRole("link", { name: "Trouver ma course" }).click();
+	await expect(page).toHaveURL(/\/quiz\/$/);
+	await page.goto("./");
+	await page.getByRole("link", { name: "Voir les 11 courses" }).click();
 	await expect(page).toHaveURL(/\/courses\/$/);
 });
 
-test("le titre, le texte, le bouton et le lien quiz restent entiers", async ({
+test("le titre, le texte, et les deux boutons restent entiers", async ({
 	page,
 }) => {
 	for (const width of [390, 1280]) {
@@ -26,7 +29,12 @@ test("le titre, le texte, le bouton et le lien quiz restent entiers", async ({
 			await document.fonts.ready;
 			const viewWidth = document.documentElement.clientWidth;
 			const limit = viewWidth - 24;
-			const selectors = ["h1", ".pitch", ".hero .button", ".quiz-entry a"];
+			const selectors = [
+				"h1",
+				".pitch",
+				".hero .button",
+				".hero .button-ghost",
+			];
 			const overflow: { sel: string; left: number; right: number }[] = [];
 
 			for (const sel of selectors) {
@@ -86,7 +94,7 @@ test("le titre, le texte, le bouton et le lien quiz restent entiers", async ({
 				overflow,
 				split: [
 					...splitWords(h1),
-					...splitWords(document.querySelector(".quiz-entry a")),
+					...splitWords(document.querySelector(".hero .button-ghost")),
 				],
 				titleWiderThanBlock: titleMax > parentWidth + 0.5,
 				titleOverflowsBox: h1 ? h1.scrollWidth > h1.clientWidth + 1 : true,
@@ -111,31 +119,21 @@ test("le titre, le texte, le bouton et le lien quiz restent entiers", async ({
 	}
 });
 
-test("« Par où commencer ? » propose les 3 courses les plus accessibles", async ({
-	page,
-}) => {
+test("les trois étapes suivent l'ordre du menu", async ({ page }) => {
 	await page.goto("./");
-	const starters = page.locator(".starters a");
-	await expect(starters).toHaveCount(3);
-	await expect(starters.first()).toContainText("DEKA STRONG");
-	await starters.first().click();
-	await expect(page).toHaveURL(/\/courses\/deka-strong\/$/);
-});
-
-test("la section concept explique le nom et ouvre les trois parcours", async ({
-	page,
-}) => {
-	await page.goto("./");
-	const concept = page.getByRole("region", { name: "Le concept" });
-	await expect(concept).toContainText("La station d'avant la première");
-	for (const [name, path] of [
-		["Compare", "/courses/"],
-		["Choisis", "/quiz/"],
-		["Essaie", "/wod/"],
+	const steps = page.locator(".concept ol a");
+	await expect(steps).toHaveCount(3);
+	for (const [index, name, path] of [
+		[0, "Trouve", "/quiz/"],
+		[1, "Compare", "/courses/"],
+		[2, "Entraîne-toi", "/wod/"],
 	] as const) {
-		const link = concept.getByRole("link", { name, exact: true });
-		await expect(link).toHaveAttribute("href", path);
-		expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+		await expect(steps.nth(index)).toContainText(name);
+		await expect(steps.nth(index)).toHaveAttribute("href", path);
 	}
-	await expect(concept.locator(".button")).toHaveCount(0);
+	await expect(
+		page
+			.getByRole("contentinfo")
+			.getByRole("link", { name: "Comment on note" }),
+	).toHaveAttribute("href", "/methode/");
 });

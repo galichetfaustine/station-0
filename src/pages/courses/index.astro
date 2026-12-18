@@ -14,29 +14,24 @@ const base = import.meta.env.BASE_URL;
 ---
 
 <BaseLayout title="Courses" description="Compare 11 courses hybrides : difficulté notée par catégorie, formats et durée.">
-	<h1>Courses</h1>
-	<p class="intro">
-		11 courses notées de 1 à 5 sur la course à pied, la force, le cardio et la gym, à partir de leur règlement.
-	</p>
-	<p>
-		<a class="method arrow-link" href={withBase(base, "/methode/")}>Comment on note</a>
-	</p>
-	<p>
-		<a class="method arrow-link" href={withBase(base, "/comparer/")}>Comparer deux courses</a>
-	</p>
+	<div class="top">
+		<h1>Les courses</h1>
+		<a class="button-ghost" href={withBase(base, "/comparer/")}>Comparer deux courses</a>
+	</div>
 	<Catalogue client:load races={catalogue} base={base} buildDate={buildDate} />
 </BaseLayout>
 
 <style>
-	.intro {
-		max-width: 40rem;
-		color: var(--color-text-muted);
+	.top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2) var(--space-4);
+		margin-bottom: var(--space-4);
 	}
 
-	.method {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--tap-min);
-		min-width: var(--tap-min);
+	h1 {
+		margin: 0;
 	}
 </style>

@@ -88,6 +88,11 @@ let kept = $state<WodSelection>({
 	format: "",
 });
 let open = $state<ReelKey | null>(null);
+let picker = $state<HTMLDialogElement>();
+/** Séance en cours : le minuteur prend l'écran. */
+let playing = $state(false);
+/** Change pour remettre le minuteur à zéro. */
+let round = $state(0);
 let session = $state<WodSession | null>(null);
 let error = $state(false);
 let shareHref = $state("");
@@ -103,6 +108,16 @@ const consignes = $derived(
 );
 const brief = $derived(
 	session ? describeSession(session, races, consignes) : null,
+);
+/** Un seul écran à la fois : la machine, la séance, le jeu, la fin. */
+const stage = $derived(
+	!session || spinning.length > 0
+		? "machine"
+		: finishedRounds !== null
+			? "done"
+			: playing
+				? "play"
+				: "session",
 );
 const openReel = $derived(reels.find((reel) => reel.key === open) ?? null);
 
@@ -140,8 +155,27 @@ function toggleKeep(key: ReelKey) {
 	kept[key] = kept[key] ? "" : drawn(key);
 }
 
-function choose(key: ReelKey, value: string) {
-	kept[key] = value;
+function openPicker(key: ReelKey) {
+	open = key;
+	picker?.showModal();
+}
+
+function choose(value: string) {
+	if (open) kept[open] = value;
+	picker?.close();
+}
+
+function stop() {
+	playing = false;
+	finishedRounds = null;
+	round += 1;
+}
+
+/** Retour à la machine, avec les cases gardées. */
+function restart() {
+	stop();
+	session = null;
+	shareMessage = "";
 }
 
 function draw(seed: string, locks: WodAddressLocks): boolean {
@@ -156,6 +190,7 @@ function draw(seed: string, locks: WodAddressLocks): boolean {
 	error = !result.ok;
 	shareMessage = "";
 	finishedRounds = null;
+	playing = false;
 	const query = serializeWodSearch({ seed, locks }).toString();
 	const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}`;
 	const current = `${window.location.pathname}${window.location.search}`;
@@ -179,7 +214,7 @@ function stopSpin() {
 
 function pull() {
 	if (!ready || spinning.length > 0) return;
-	open = null;
+	playing = false;
 	const locks = locksFromSelection(kept, slugs());
 	const free = reels.map((reel) => reel.key).filter((key) => !kept[key]);
 	const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -234,123 +269,88 @@ onMount(() => {
 onDestroy(() => clearInterval(spinTimer));
 </script>
 
-<div class="machine" aria-busy={spinning.length > 0}>
-	<fieldset class="levels">
-		<legend>Ton niveau</legend>
-		{#each Object.entries(LEVEL_LABEL) as [value, label], index (value)}
-			<label class="level">
-				<input type="radio" name="niveau" {value} bind:group={kept.level} />
-				<span class="flames" aria-hidden="true">{"🔥".repeat(index + 1)}</span>
-				{label}
-			</label>
-		{/each}
-	</fieldset>
+<div class="game" data-stage={stage} aria-busy={spinning.length > 0}>
+	<h1 class:visually-hidden={stage !== "machine"}>Tire ton <span>WOD.</span></h1>
 
-	<div class="reels">
-		{#each reels as reel, index (reel.key)}
-			{@const isKept = kept[reel.key] !== ""}
-			{@const face = faceOf(reel, index)}
-			<div class="reel" class:kept={isKept} class:spin={spinning.includes(reel.key)} data-reel={reel.key}>
+	{#if stage === "machine"}
+		<fieldset class="levels">
+			<legend class="visually-hidden">Ton niveau</legend>
+			{#each Object.entries(LEVEL_LABEL) as [value, label], index (value)}
+				<label class="level">
+					<input type="radio" name="niveau" {value} bind:group={kept.level} />
+					<span class="flames" aria-hidden="true">{"🔥".repeat(index + 1)}</span>
+					{label}
+				</label>
+			{/each}
+		</fieldset>
+
+		<div class="reels">
+			{#each reels as reel, index (reel.key)}
+				{@const isKept = kept[reel.key] !== ""}
+				{@const face = faceOf(reel, index)}
 				<button
-					class="face"
+					class="reel"
+					class:kept={isKept}
+					class:spin={spinning.includes(reel.key)}
+					data-reel={reel.key}
 					type="button"
-					aria-expanded={open === reel.key}
-					aria-controls="choix"
+					aria-haspopup="dialog"
 					disabled={!ready || spinning.length > 0}
-					onclick={() => (open = open === reel.key ? null : reel.key)}
+					onclick={() => openPicker(reel.key)}
 				>
-					<span class="reel-label">{reel.label}</span>
+					<span class="reel-label">{reel.label}{#if isKept}<span> · gardé</span>{/if}</span>
 					<span class="value" class:unknown={face === "?"}>
 						{#if face === "?"}
 							<span aria-hidden="true">?</span><span class="visually-hidden">Surprise</span>
 						{:else}{face}{/if}
 					</span>
 				</button>
-				<button
-					class="keep"
-					type="button"
-					disabled={!ready || spinning.length > 0 || (!isKept && !drawn(reel.key))}
-					onclick={() => toggleKeep(reel.key)}
-				>
-					<span aria-hidden="true">{isKept ? "🔒" : "🔓"}</span>
-					{isKept ? "Gardé" : "Garder"}<span class="visually-hidden"> : {reel.label}</span>
-				</button>
-			</div>
-		{/each}
-	</div>
+			{/each}
+		</div>
 
-	<div id="choix">
-		{#if openReel}
-			<fieldset class="choices">
-				<legend>{openReel.label}</legend>
-				{#each [{ value: "", label: "Surprise", hint: "La machine choisit" }, ...openReel.options] as option (option.value)}
-					<label class="chip">
-						<input
-							type="radio"
-							name={`choix-${openReel.key}`}
-							value={option.value}
-							checked={kept[openReel.key] === option.value}
-							onchange={() => open && choose(open, option.value)}
-						/>
-						<span>{option.label}{#if option.hint}<small>{option.hint}</small>{/if}</span>
-					</label>
-				{/each}
-			</fieldset>
+		{#if error}
+			<p id="seance-erreur" tabindex="-1" role="alert">Rien ne va avec ces choix. Remets une case sur « Surprise ».</p>
 		{/if}
-	</div>
 
-	<button
-		class={session ? "secondary pull" : "button pull"}
-		type="button"
-		disabled={!ready || spinning.length > 0}
-		onclick={pull}
-	>
-		{spinning.length > 0 ? "Ça tourne…" : session ? "Relancer la machine" : "Tirer ma séance"}
-	</button>
-</div>
+		<button class="button big" type="button" disabled={!ready || spinning.length > 0} onclick={pull}>
+			{spinning.length > 0 ? "Ça tourne…" : "Tirer ma séance"}
+		</button>
+	{/if}
 
-{#if error}
-	<p id="seance-erreur" class="error" tabindex="-1" role="alert">
-		Aucune séance ne va avec ces choix. Libère une case, puis relance.
-	</p>
-{/if}
-
-{#if session && brief && spinning.length === 0}
-	{#key session.seed}
+	{#if session && brief && stage !== "machine"}
 		<section id="seance" aria-labelledby="seance-titre">
-			<h2 id="seance-titre" class="section-title alt" tabindex="-1">Ta séance</h2>
-			<ul class="facts" aria-label="Résumé de la séance">
-				{#each brief.facts as fact (fact.label)}
-					<li>{fact.value}</li>
-				{/each}
-			</ul>
-			<p class="detail">{brief.detail}</p>
+			<h2 id="seance-titre" class="visually-hidden" tabindex="-1">Ta séance</h2>
 
-			<ol class="cards">
-				{#each brief.steps as step, index (step.label)}
-					<li style={`--order: ${index}`}>
-						<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
-							<path d="M0 70 C 60 20, 110 25, 160 62 S 260 95, 300 48" />
-							<path d="M0 88 C 70 52, 120 48, 170 78 S 262 96, 300 70" />
-						</svg>
-						<p class="volume">{step.volume}</p>
-						<p class="name">{step.nom}</p>
-						{#if step.consigne}
-							<details>
-								<summary>Comment faire</summary>
-								<p class="consigne">{step.consigne}</p>
+			{#if stage === "session"}
+				<ul class="locks" aria-label="Touche ce que tu veux garder avant de relancer">
+					{#each reels as reel, index (reel.key)}
+						{@const isKept = kept[reel.key] !== ""}
+						<li>
+							<button class="lock" class:kept={isKept} type="button" data-reel={reel.key} onclick={() => toggleKeep(reel.key)}>
+								<span aria-hidden="true">{isKept ? "🔒" : "🔓"}</span>
+								{faceOf(reel, index)}<span class="visually-hidden">, {isKept ? "gardé" : "garder"}</span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+				<p class="detail">{brief.detail}</p>
+			{/if}
+
+			{#if stage !== "done"}
+				<ol class="cards">
+					{#each brief.steps as step, index (step.label)}
+						<li style={`--order: ${index}`}>
+							<details name="exercice">
+								<summary>
+									<span class="volume">{step.volume.replace("répétitions", "reps")}</span>
+									<span class="name">{step.nom}</span>
+								</summary>
+								{#if step.consigne}<p>{step.consigne}</p>{/if}
 							</details>
-						{/if}
-					</li>
-				{/each}
-			</ol>
-
-			<p class="detail">{brief.warmup}</p>
-			<WodTimer
-				{session}
-				onstart={() => (finishedRounds = null)}
-				onfinish={(rounds) => (finishedRounds = rounds)}
-			/>
+						</li>
+					{/each}
+				</ol>
+			{/if}
 
 			{#if finishedRounds !== null}
 				<div class="bravo" role="status">
@@ -367,52 +367,99 @@ onDestroy(() => clearInterval(spinTimer));
 				</div>
 			{/if}
 
-			<div class="share">
-				<button class="secondary" type="button" onclick={challenge}>Défie un ami</button>
-				<p class="hint">Il recevra exactement la même séance. Rien n'est enregistré.</p>
+			<div class="controls">
+				{#key `${session.seed}-${round}`}
+					<WodTimer
+						{session}
+						onstart={() => {
+							finishedRounds = null;
+							playing = true;
+						}}
+						onfinish={(rounds) => (finishedRounds = rounds)}
+					/>
+				{/key}
+				<div class="pair">
+					{#if stage === "session"}
+						<button class="button-ghost" type="button" onclick={pull}>Relancer</button>
+						<button class="button-ghost" type="button" onclick={restart}>Régler</button>
+						<button class="button-ghost" type="button" onclick={challenge}>Défie un ami</button>
+					{:else if stage === "play"}
+						<button class="button-ghost" type="button" onclick={stop}>Arrêter</button>
+					{:else}
+						<button class="button-ghost" type="button" onclick={challenge}>Défie un ami</button>
+						<button class="button-ghost" type="button" onclick={restart}>Nouvelle séance</button>
+					{/if}
+				</div>
+				{#if stage === "session"}<p class="hint">Avant : {session.warmupMin} min d'échauffement, en plus.</p>{/if}
 				{#if shareMessage}<p role="status">{shareMessage}</p>{/if}
 			</div>
 		</section>
-	{/key}
-{/if}
+	{/if}
+
+	<dialog bind:this={picker} aria-labelledby="choix-titre" onclose={() => (open = null)}>
+		{#if openReel}
+			<h2 id="choix-titre">{openReel.label}</h2>
+			<div class="choices">
+				{#each [{ value: "", label: "Surprise", hint: "La machine choisit" }, ...openReel.options] as option (option.value)}
+					<button class="chip" type="button" aria-pressed={kept[openReel.key] === option.value} onclick={() => choose(option.value)}>
+						<span>{option.label}{#if option.hint}<small>{option.hint}</small>{/if}</span>
+					</button>
+				{/each}
+			</div>
+		{/if}
+	</dialog>
+</div>
 
 <style>
-	.machine,
-	section {
+	.game,
+	section,
+	.controls {
 		display: grid;
-		gap: var(--space-4);
-		max-width: 44rem;
+		gap: var(--space-2);
+	}
+
+	.game[data-stage="machine"] {
+		gap: var(--space-3);
+		grid-template-rows: auto auto minmax(0, 1fr) auto;
 	}
 
 	section {
-		margin-top: var(--space-5);
+		grid-template-rows: auto;
+		align-content: start;
 	}
 
-	fieldset {
-		min-inline-size: 0;
+	h1,
+	h2,
+	p {
 		margin: 0;
-		padding: 0;
-		border: 0;
 	}
 
-	legend {
-		margin-bottom: var(--space-2);
-		padding: 0;
-		font-weight: 700;
+	h1 {
+		font-size: clamp(2rem, 8vw, 3.25rem);
+		text-align: center;
 	}
 
-	input[type="radio"] {
-		position: absolute;
-		opacity: 0;
-		width: 1px;
-		height: 1px;
+	h1 span {
+		color: var(--color-title-b);
 	}
 
-	/* Niveau : trois grosses pastilles */
+	h2 {
+		font-size: 1.75rem;
+	}
+
+	button {
+		cursor: pointer;
+	}
+
+	/* Niveau : un tap */
 	.levels {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
 		gap: var(--space-2);
+		min-inline-size: 0;
+		margin: 0;
+		padding: 0;
+		border: 0;
 	}
 
 	.level {
@@ -420,14 +467,21 @@ onDestroy(() => clearInterval(spinTimer));
 		display: grid;
 		justify-items: center;
 		align-content: center;
-		gap: var(--space-1);
-		min-height: 4.5rem;
-		padding: var(--space-2) var(--space-1);
+		min-height: 3.75rem;
 		border: 2px solid var(--color-line);
 		border-radius: var(--radius);
 		font-size: 0.875rem;
 		font-weight: 700;
-		text-align: center;
+		cursor: pointer;
+	}
+
+	.level input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
 		cursor: pointer;
 	}
 
@@ -437,68 +491,43 @@ onDestroy(() => clearInterval(spinTimer));
 		color: var(--color-time-text);
 	}
 
-	.level:has(:focus-visible),
-	.chip:has(:focus-visible) {
+	.level:has(:focus-visible) {
 		outline: 3px solid var(--color-text);
 		outline-offset: 3px;
 	}
 
-	.flames {
-		font-size: 1.125rem;
-		line-height: 1;
-	}
-
-	/* Les quatre cases de la machine */
+	/* Les quatre cases */
 	.reels {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
+		grid-auto-rows: minmax(6rem, 1fr);
 		gap: var(--space-2);
+		max-height: 30rem;
 	}
 
 	.reel {
-		display: grid;
-		grid-template-rows: 1fr auto;
-		min-height: 9.5rem;
-		overflow: hidden;
-		border: 2px solid var(--color-title-a);
-		border-radius: var(--radius);
-		background: var(--color-surface);
-	}
-
-	.reel button {
-		border: 0;
-		background: none;
-		color: inherit;
-		font: inherit;
-		cursor: pointer;
-	}
-
-	.reel button:disabled {
-		cursor: default;
-	}
-
-	.reel button:focus-visible {
-		outline-offset: -5px;
-	}
-
-	.face {
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		gap: var(--space-2);
-		padding: var(--space-3) var(--space-3) var(--space-2);
+		gap: var(--space-1);
+		overflow: hidden;
+		padding: var(--space-3);
+		border: 2px solid var(--color-title-a);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
 		text-align: left;
 	}
 
 	.reel-label {
-		color: var(--color-text-muted);
 		font-size: 0.875rem;
 		font-weight: 600;
 	}
 
 	.value {
 		font-family: var(--font-title);
-		font-size: clamp(1.25rem, 5.5vw, 1.875rem);
+		font-size: clamp(1.25rem, 5.5vw, 2rem);
 		font-weight: 800;
 		line-height: 1.05;
 		letter-spacing: -0.03em;
@@ -506,39 +535,14 @@ onDestroy(() => clearInterval(spinTimer));
 
 	.value.unknown {
 		color: var(--color-title-b);
-		font-size: 3.5rem;
+		font-size: 3.25rem;
 		line-height: 0.9;
 	}
 
-	.keep {
-		min-height: var(--tap-min);
-		padding: var(--space-1) var(--space-3);
-		border-top: 1px solid var(--color-line) !important;
-		font-size: 0.875rem !important;
-		font-weight: 700 !important;
-		text-align: left;
-	}
-
-	.keep:disabled {
-		visibility: hidden;
-	}
-
-	.reel.kept {
-		border-color: var(--color-time-bg);
-		background: var(--color-time-bg);
-		color: var(--color-time-text);
-	}
-
-	.reel.kept .reel-label {
-		color: inherit;
-	}
-
-	.reel.kept .keep {
-		border-top-color: currentColor !important;
-	}
-
-	.reel.kept button:focus-visible {
-		outline-color: var(--color-time-text);
+	.kept {
+		border-color: var(--color-time-bg) !important;
+		background: var(--color-time-bg) !important;
+		color: var(--color-time-text) !important;
 	}
 
 	.reel.spin .value {
@@ -557,201 +561,174 @@ onDestroy(() => clearInterval(spinTimer));
 		}
 	}
 
-	#choix:empty {
-		display: none;
-	}
-
-	.choices {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-2);
-	}
-
-	.chip {
-		position: relative;
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--tap-min);
-		padding: var(--space-2) var(--space-3);
-		border: 2px solid var(--color-line);
-		border-radius: var(--radius-button);
-		font-weight: 700;
-		line-height: 1.2;
-		cursor: pointer;
-	}
-
-	.chip small {
-		display: block;
-		font-weight: 400;
-	}
-
-	.chip:has(:checked) {
-		border-color: var(--color-duo-bg);
-		background: var(--color-duo-bg);
-		color: var(--color-duo-text);
-	}
-
-	.pull {
+	.big {
 		width: 100%;
 		min-height: 3.75rem;
 		font-size: 1.125rem;
 	}
 
-	.secondary {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: var(--tap-min);
-		padding: var(--space-2) var(--space-4);
-		border: 2px solid var(--color-line);
-		border-radius: var(--radius-button);
-		background: transparent;
-		color: var(--color-text);
-		font: inherit;
-		font-weight: 700;
-		cursor: pointer;
-	}
-
 	/* La séance */
-	p {
-		margin: 0;
-	}
-
-	.facts {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-3);
+	.locks {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-2);
 		margin: 0;
 		padding: 0;
-		font-weight: 700;
 		list-style: none;
 	}
 
-	.facts li + li::before {
-		content: "· " / "";
-		color: var(--color-title-b);
+	.lock {
+		width: 100%;
+		height: 100%;
+		min-height: var(--tap-min);
+		padding: var(--space-1) var(--space-2);
+		border: 2px solid var(--color-title-a);
+		border-radius: var(--radius-button);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+		font-size: 0.875rem;
+		font-weight: 700;
+		line-height: 1.2;
+		text-align: left;
 	}
 
 	.detail,
 	.hint {
 		color: var(--color-text-muted);
+		font-size: 0.9375rem;
+		line-height: 1.35;
+	}
+
+	.hint {
+		font-size: 0.875rem;
+		text-align: center;
 	}
 
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-		gap: var(--space-2);
+		gap: var(--space-1);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.cards li {
-		--wave: var(--color-band-bg);
-		position: relative;
-		display: grid;
-		align-content: start;
-		gap: var(--space-1);
-		min-height: 11rem;
-		padding: var(--space-3);
 		overflow: hidden;
-		border-radius: var(--radius);
+		border-radius: var(--radius-button);
 		background: var(--color-time-bg);
 		color: var(--color-time-text);
-		animation: deal 420ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
-		animation-delay: calc(var(--order) * 110ms);
+		animation: deal 380ms cubic-bezier(0.2, 0.8, 0.3, 1.2) backwards;
+		animation-delay: calc(var(--order) * 90ms);
 	}
 
 	.cards li:nth-child(even) {
-		--wave: var(--color-time-bg);
 		background: var(--color-band-bg);
 		color: var(--color-band-text);
 	}
 
 	@keyframes deal {
 		from {
-			transform: translateY(2rem) rotate(-4deg);
+			transform: translateX(-2rem) rotate(-2deg);
 		}
 	}
 
-	.cards svg {
-		position: absolute;
-		inset: auto 0 0;
-		width: 100%;
-		height: 38%;
-		fill: none;
-		stroke: var(--wave);
-		stroke-width: 3;
-		opacity: 0.55;
+	summary {
+		display: grid;
+		grid-template-columns: 5.5rem 1fr auto;
+		gap: var(--space-2);
+		align-items: center;
+		min-height: 3rem;
+		padding: var(--space-1) var(--space-3);
+		line-height: 1.15;
+		list-style: none;
+		cursor: pointer;
 	}
 
-	.cards path {
-		vector-effect: non-scaling-stroke;
+	summary::-webkit-details-marker {
+		display: none;
 	}
 
-	.cards p,
-	.cards details {
-		position: relative;
+	summary::after {
+		content: "?" / "Comment faire";
+		display: grid;
+		place-items: center;
+		width: 1.5rem;
+		aspect-ratio: 1;
+		border: 2px solid currentColor;
+		border-radius: 50%;
+		font-size: 0.875rem;
+		font-weight: 700;
+	}
+
+	summary:focus-visible {
+		outline-color: currentColor;
+		outline-offset: -5px;
 	}
 
 	.volume {
 		font-family: var(--font-title);
-		font-size: clamp(2rem, 8vw, 2.5rem);
+		font-size: 1.375rem;
 		font-weight: 800;
-		line-height: 1;
-		letter-spacing: -0.04em;
+		letter-spacing: -0.03em;
 	}
 
 	.name {
-		font-size: 1.125rem;
 		font-weight: 700;
 	}
 
-	summary {
-		display: inline-flex;
-		align-items: center;
+	details p {
+		padding: 0 var(--space-3) var(--space-2);
+	}
+
+	.pair {
+		display: flex;
+		gap: var(--space-2);
+	}
+
+	.pair .button-ghost {
+		flex: 1 1 auto;
+		padding-inline: var(--space-2);
+	}
+
+	/* En jeu : le chrono d'abord, les exercices en rappel dessous. */
+	[data-stage="play"] .controls {
+		order: -1;
+	}
+
+	[data-stage="play"] summary {
 		min-height: var(--tap-min);
-		font-weight: 600;
-		text-decoration: underline;
-		text-underline-offset: 0.25em;
-		cursor: pointer;
 	}
 
-	.cards li :focus-visible {
-		outline-color: currentColor;
+	[data-stage="play"] .volume {
+		font-size: 1.125rem;
 	}
 
-	/* Le texte déplié passe au-dessus des vagues, sur un fond plein. */
-	details[open] .consigne {
-		background: inherit;
-	}
-
-	.cards li:has(details[open]) svg {
+	[data-stage="done"] .controls :global(.clock) {
 		display: none;
 	}
 
 	.bravo {
 		position: relative;
 		display: grid;
-		gap: var(--space-1);
+		align-content: center;
+		gap: var(--space-2);
+		min-height: 18rem;
 		padding: var(--space-4) var(--space-3);
 		overflow: hidden;
 		border-radius: var(--radius);
 		background: var(--color-band-bg);
 		color: var(--color-band-text);
+		font-size: 1.125rem;
 		text-align: center;
 	}
 
 	.bravo-title {
 		font-family: var(--font-title);
-		font-size: clamp(1.75rem, 7vw, 2.5rem);
+		font-size: clamp(2rem, 9vw, 3.25rem);
 		font-weight: 800;
-		line-height: 1.1;
+		line-height: 1.05;
 		letter-spacing: -0.04em;
-	}
-
-	.bravo p {
-		position: relative;
 	}
 
 	.confetti i {
@@ -761,7 +738,7 @@ onDestroy(() => clearInterval(spinTimer));
 		width: 0.5rem;
 		height: 0.875rem;
 		background: var(--color-time-bg);
-		animation: fall 1.6s ease-in calc(var(--i) * 45ms) 2 both;
+		animation: fall 1.8s ease-in calc(var(--i) * 45ms) 2 both;
 	}
 
 	.confetti i:nth-child(even) {
@@ -770,33 +747,54 @@ onDestroy(() => clearInterval(spinTimer));
 
 	@keyframes fall {
 		to {
-			transform: translateY(14rem) rotate(540deg);
+			transform: translateY(22rem) rotate(540deg);
 		}
 	}
 
-	.share {
-		display: grid;
-		justify-items: start;
+	/* Choix précis : un panneau par-dessus, la machine ne bouge pas. */
+	dialog {
+		width: min(100% - 2rem, 32rem);
+		max-height: 80dvh;
+		padding: var(--space-4) var(--space-3);
+		border: 2px solid var(--color-title-a);
+		border-radius: var(--radius);
+		background: var(--color-bg);
+		color: var(--color-text);
+	}
+
+	dialog::backdrop {
+		background: color-mix(in srgb, var(--color-ink) 75%, transparent);
+	}
+
+	.choices {
+		display: flex;
+		flex-wrap: wrap;
 		gap: var(--space-2);
+		margin-top: var(--space-3);
 	}
 
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+	.chip {
+		min-height: var(--tap-min);
+		padding: var(--space-2) var(--space-3);
+		border: 2px solid var(--color-line);
+		border-radius: var(--radius-button);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+		font-weight: 700;
+		line-height: 1.2;
+		text-align: left;
 	}
 
-	@media (min-width: 48rem) {
-		.reels {
-			grid-template-columns: repeat(4, 1fr);
-		}
+	.chip small {
+		display: block;
+		font-weight: 400;
+	}
 
-		.value {
-			font-size: 1.375rem;
-		}
+	.chip[aria-pressed="true"] {
+		border-color: var(--color-duo-bg);
+		background: var(--color-duo-bg);
+		color: var(--color-duo-text);
 	}
 
 	@media (prefers-reduced-motion: reduce) {

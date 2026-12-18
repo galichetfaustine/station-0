@@ -13,18 +13,7 @@ test("l'en-tête mène au quiz et signale la page", async ({ page }) => {
 	);
 });
 
-test("l'accueil propose le quiz sans deuxième bouton orange", async ({
-	page,
-}) => {
-	await page.goto("./");
-	await expect(page.locator("main .button")).toHaveCount(1);
-	await page
-		.getByRole("link", { name: "Pas sûr que ce soit pour toi ? Fais le quiz" })
-		.click();
-	await expect(page).toHaveURL(/\/quiz\/$/);
-});
-
-test("une question à la fois, au clavier, et chaque réponse met l'adresse à jour", async ({
+test("un clic répond et passe à la suite, sans bouton à valider", async ({
 	page,
 }) => {
 	await page.goto("quiz/");
@@ -32,65 +21,55 @@ test("une question à la fois, au clavier, et chaque réponse met l'adresse à j
 	await expect(
 		page.getByRole("group", { name: /Courir 5 km sans t'arrêter/ }),
 	).toBeVisible();
-	await expect(page.getByRole("group", { name: /Les charges/ })).toBeHidden();
-	await expect(page.locator("main .button")).toHaveCount(1);
+	await expect(page.getByRole("button", { name: "Retour" })).toBeHidden();
 
-	const pasEncore = page.getByRole("radio", { name: "Pas encore possible" });
-	await pasEncore.focus();
-	await page.keyboard.press("ArrowDown");
-	await expect(
-		page.getByRole("radio", { name: "Faisable mais dur" }),
-	).toBeChecked();
-	await expect(page).toHaveURL(/course=faisable/);
-	await expect(page.getByText("Choisie")).toBeVisible();
-
-	await page.keyboard.press("Tab");
-	await expect(page.getByRole("button", { name: "Continuer" })).toBeFocused();
+	// Au clavier : on se place sur la réponse, Entrée la choisit.
+	await page.getByRole("button", { name: "Faisable mais dur" }).focus();
 	await page.keyboard.press("Enter");
-
 	await expect(page.locator("#quiz-progress")).toHaveText("Question 2 sur 7");
 	await expect(page.locator("#quiz-question")).toBeFocused();
+	await expect(page).toHaveURL(/course=faisable/);
 	await expect(page).toHaveURL(/etape=2/);
-	await expect(page.getByRole("group", { name: /Les charges/ })).toBeVisible();
 
 	await page.getByRole("button", { name: "Retour" }).click();
 	await expect(page.locator("#quiz-progress")).toHaveText("Question 1 sur 7");
-	await expect(
-		page.getByRole("radio", { name: "Faisable mais dur" }),
-	).toBeChecked();
-
+	const chosen = page.getByRole("button", { name: "Faisable mais dur" });
+	await expect(chosen).toHaveAttribute("aria-pressed", "true");
 	await page.reload();
-	await expect(page.locator("#quiz-progress")).toHaveText("Question 1 sur 7");
-	await expect(
-		page.getByRole("radio", { name: "Faisable mais dur" }),
-	).toBeChecked();
+	await expect(chosen).toHaveAttribute("aria-pressed", "true");
 });
 
-test("les zones tactiles des réponses font au moins 44 px", async ({
-	page,
-}) => {
+test("chaque question tient dans l'écran d'un téléphone", async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 664 });
 	await page.goto("quiz/");
-	await expect(page.locator("#quiz-progress")).toHaveText("Question 1 sur 7");
-	for (const choice of await page.locator(".choice:visible").all()) {
-		const box = await choice.boundingBox();
-		expect(box?.height).toBeGreaterThanOrEqual(44);
+	for (let question = 1; question <= 7; question += 1) {
+		await expect(page.locator("#quiz-progress")).toHaveText(
+			`Question ${question} sur 7`,
+		);
+		const extra = await page.evaluate(
+			() => document.documentElement.scrollHeight - window.innerHeight,
+		);
+		expect(extra).toBeLessThanOrEqual(0);
+		for (const answer of await page.locator(".answer").all())
+			expect((await answer.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+		await page.locator(".answer").first().click();
 	}
-	const button = await page
-		.getByRole("button", { name: "Continuer" })
-		.boundingBox();
-	expect(button?.height).toBeGreaterThanOrEqual(44);
-	expect(button?.width).toBeGreaterThanOrEqual(44);
+	await expect(page.locator("#recommandation")).toBeFocused();
 });
 
-test("les sept questions du §7 sont dans la page", async ({ page }) => {
-	await page.goto("quiz/");
-	await expect(page.locator("legend")).toHaveCount(7);
-	await expect(page.locator("legend").nth(3)).toContainText(
-		"Le mouvement le plus technique que tu maîtrises",
-	);
-	await expect(page.locator("legend").nth(6)).toContainText(
-		"Jusqu'où es-tu prêt·e à aller ?",
-	);
+test.describe("sans JavaScript", () => {
+	test.use({ javaScriptEnabled: false });
+
+	test("les sept questions du §7 sont dans la page", async ({ page }) => {
+		await page.goto("quiz/");
+		await expect(page.locator("legend")).toHaveCount(7);
+		await expect(page.locator("legend").nth(3)).toContainText(
+			"Le mouvement le plus technique que tu maîtrises",
+		);
+		await expect(
+			page.getByRole("button", { name: "Voir ma course" }),
+		).toBeVisible();
+	});
 });
 
 const reference =
@@ -101,18 +80,16 @@ test("terminer les 7 questions montre la course, et l'adresse redonne le même r
 }) => {
 	await page.goto("quiz/");
 	await expect(page.locator("#quiz-progress")).toHaveText("Question 1 sur 7");
-	const steps: [string, string][] = [
-		["Faisable mais dur", "Continuer"],
-		["Régulièrement", "Continuer"],
-		["Souvent, 20 min et plus", "Continuer"],
-		["Box jumps", "Continuer"],
-		["À deux", "Continuer"],
-		["Me tester sur un chrono", "Continuer"],
-		["France et pays frontaliers", "Voir ma course"],
-	];
-	for (const [answer, button] of steps) {
-		await page.getByRole("radio", { name: answer }).check();
-		await page.getByRole("button", { name: button }).click();
+	for (const answer of [
+		"Faisable mais dur",
+		"Régulièrement",
+		"Souvent, 20 min et plus",
+		"Box jumps",
+		"À deux",
+		"Me tester sur un chrono",
+		"France et pays frontaliers",
+	]) {
+		await page.getByRole("button", { name: answer }).click();
 	}
 	await expect(
 		page.getByRole("heading", { level: 2, name: "Deadly Dozen" }),
@@ -125,8 +102,8 @@ test("terminer les 7 questions montre la course, et l'adresse redonne le même r
 	await page.getByRole("link", { name: "Modifier mes réponses" }).click();
 	await expect(page.locator("#quiz-progress")).toHaveText("Question 1 sur 7");
 	await expect(
-		page.getByRole("radio", { name: "Faisable mais dur" }),
-	).toBeChecked();
+		page.getByRole("button", { name: "Faisable mais dur" }),
+	).toHaveAttribute("aria-pressed", "true");
 });
 
 test("l'adresse du résultat redonne Deadly Dozen, l'alternative et le lien WOD", async ({
@@ -155,7 +132,7 @@ test("l'adresse du résultat redonne Deadly Dozen, l'alternative et le lien WOD"
 	await expect(page.locator("[data-reel=course]")).toContainText(
 		"Deadly Dozen",
 	);
-	await expect(page.locator("[data-reel=course]")).toContainText("Gardé");
+	await expect(page.locator("[data-reel=course]")).toContainText("gardé");
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
 		"Tire ton WOD.",
 	);
@@ -206,7 +183,7 @@ test("en mode clair, le quiz reste un écran encre", async ({ page }) => {
 		await question.evaluate((el) =>
 			Number.parseFloat(getComputedStyle(el).fontSize),
 		),
-	).toBeGreaterThanOrEqual(40);
+	).toBeGreaterThanOrEqual(32);
 
 	await page.goto(reference);
 	const band = page.locator("header.band");
@@ -244,7 +221,7 @@ test.describe("sans JavaScript", () => {
 		await page.getByRole("radio", { name: "À deux" }).check();
 		await page.getByRole("radio", { name: "Finir et kiffer" }).check();
 		await page.getByRole("radio", { name: "France uniquement" }).check();
-		await page.getByRole("button", { name: "Continuer" }).click();
+		await page.getByRole("button", { name: "Voir ma course" }).click();
 		await expect(page).toHaveURL(/course=facile/);
 		await expect(page).toHaveURL(/force=unPeu/);
 		await expect(page).toHaveURL(/cardio=parfois/);

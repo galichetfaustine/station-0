@@ -216,16 +216,3 @@ export function toCatalogueRace(
 		),
 	};
 }
-
-/** Les courses les plus accessibles (note globale croissante), pour l'accueil ; les notes à venir sont écartées. */
-export function mostAccessible(
-	races: CatalogueRace[],
-	count: number,
-	today: string,
-): CatalogueRace[] {
-	return sortRaces(
-		races.filter((race) => race.noteGlobale !== null),
-		"difficulte",
-		today,
-	).slice(0, count);
-}

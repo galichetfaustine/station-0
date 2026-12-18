@@ -138,19 +138,55 @@ main.hero-page {
 	color: var(--color-band-text);
 }
 
-/* Lien secondaire : pas de soulignement, une flèche corail. Il se souligne au survol. */
-.arrow-link {
+/* Action secondaire : contour seul, jamais de flèche */
+.button-ghost {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: var(--tap-min);
+	min-width: var(--tap-min);
+	padding: var(--space-2) var(--space-3);
+	border: 2px solid var(--color-line);
+	border-radius: var(--radius-button);
+	background: color-mix(in srgb, var(--color-bg) 55%, transparent);
+	color: var(--color-text);
+	font-family: inherit;
+	font-size: 1rem;
+	font-weight: 700;
+	line-height: 1.2;
+	text-align: center;
 	text-decoration: none;
-
-	&::after {
-		content: " →" / "";
-		color: var(--color-title-b);
-		font-weight: 700;
-		white-space: pre;
-	}
+	cursor: pointer;
 
 	&:hover {
-		text-decoration: underline;
-		text-underline-offset: 0.25em;
+		border-color: var(--color-text);
+	}
+}
+
+.actions-row {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* Quiz et WOD : tout tient dans l'écran du téléphone. */
+body.screen {
+	display: grid;
+	grid-template-rows: auto 1fr;
+	min-height: 100dvh;
+
+	& main {
+		display: grid;
+		max-width: 44rem;
+		padding-block: var(--space-3);
 	}
 }
