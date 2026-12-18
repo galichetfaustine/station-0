@@ -383,8 +383,11 @@ describe("formule de scoring", () => {
 	});
 });
 
-// Date figée : les scores dépendent des dates à venir. Le 20 novembre 2026,
-// les dates chargées sont encore toutes devant nous.
+// Date et dates figées : les scores et l'ordre à égalité dépendent des dates
+// à venir. Les dates viennent d'une copie (`fixtures/quiz/`, état du
+// 18 décembre 2026), pas de `data/` : le ménage des dates passées et la
+// collecte de nuit ne doivent pas changer ces résultats de référence. Le
+// 20 novembre 2026, toutes les dates de la copie sont encore devant nous.
 const JOUR = "2026-11-20";
 const bareme = baremeConfigSchema.parse(readJson("data/config/bareme.json"));
 
@@ -397,11 +400,11 @@ const catalog = readDir("data/races").map((file) =>
 	toQuizCandidate(raceSchema.parse(readJson(`data/races/${file}`)), bareme),
 );
 const events = mergeEvents(
-	readDir("data/events").map((file) =>
-		eventFileSchema.parse(readJson(`data/events/${file}`)),
+	readDir("fixtures/quiz/events").map((file) =>
+		eventFileSchema.parse(readJson(`fixtures/quiz/events/${file}`)),
 	),
-	readDir("data/events-manual").map((file) =>
-		eventFileSchema.parse(readJson(`data/events-manual/${file}`)),
+	readDir("fixtures/quiz/events-manual").map((file) =>
+		eventFileSchema.parse(readJson(`fixtures/quiz/events-manual/${file}`)),
 	),
 );
 
