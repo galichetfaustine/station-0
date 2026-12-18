@@ -379,11 +379,12 @@ const toCheck = needsCheck(eventFiles, race.slug);
 		border-bottom: 0;
 	}
 
+	/* inline-block : inline-flex avale l'espace avant « Fais le quiz ». */
 	.next a {
-		display: inline-flex;
-		align-items: center;
+		display: inline-block;
 		min-height: var(--tap-min);
 		min-width: var(--tap-min);
+		padding-block: max(0px, calc((var(--tap-min) - 1lh) / 2));
 	}
 
 	.events {
