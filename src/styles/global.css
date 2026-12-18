@@ -92,6 +92,15 @@ main.hero-page {
 	&.alt {
 		--title-color: var(--color-title-b);
 	}
+
+	/* Titre à droite, le trait arrive de la gauche. */
+	&.end {
+		flex-direction: row-reverse;
+
+		&::after {
+			background: linear-gradient(270deg, var(--title-color), transparent);
+		}
+	}
 }
 
 /* Action cobalt : un seul bouton plein par écran, texte blanc */
@@ -127,4 +136,21 @@ main.hero-page {
 .band {
 	background: var(--color-band-bg);
 	color: var(--color-band-text);
+}
+
+/* Lien secondaire : pas de soulignement, une flèche corail. Il se souligne au survol. */
+.arrow-link {
+	text-decoration: none;
+
+	&::after {
+		content: " →" / "";
+		color: var(--color-title-b);
+		font-weight: 700;
+		white-space: pre;
+	}
+
+	&:hover {
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+	}
 }

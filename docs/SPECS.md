@@ -406,7 +406,7 @@ La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos
 - Titres en Plus Jakarta Sans, en minuscules, lettres serrées (D8). Les titres de section alternent cobalt clair et corail, suivis d'un trait qui s'efface.
 - Gros chiffres comme élément graphique : notes /5, distances, minuteur.
 - Accueil : photo plein cadre de course hybride (sled push), noir et blanc avec tenues corail et cobalt ; texte en bas à gauche. L'image est décorative et générée pour le site, sans marque ni visage : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
-- Boutons peu arrondis (6 px), jamais en pilule.
+- Boutons peu arrondis (6 px), jamais en pilule. Liens secondaires isolés : sans soulignement, avec une flèche corail ; soulignés au survol.
 - Le site entier reste sombre, même si le téléphone est en mode clair. Catalogue et fiches gardent des listes en lignes. Beaucoup d'air, une seule action pleine (cobalt) par écran.
 - Jauges de difficulté en segments (5 pastilles), lisibles en un coup d'œil.
 
@@ -511,6 +511,7 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
 - **US1.6** En tant que mainteneuse, je veux corriger une date à la main afin de ne pas dépendre du collecteur.
   - Une entrée de `events-manual/` remplace la donnée collectée au prochain build.
 - **US1.7** Page d'accueil : la promesse et l'entrée vers le catalogue.
+- **US1.8** Section « Le concept » sur l'accueil, entre la photo et « Par où commencer » : ce qu'est une course hybride, pourquoi le nom Station 0, puis les trois parcours du §2 en liens simples (Compare, Choisis, Essaie), sans deuxième bouton plein.
 
 ### Lot 2 — Quiz (taille M)
 

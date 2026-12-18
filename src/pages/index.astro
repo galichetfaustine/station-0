@@ -37,9 +37,51 @@ function dots(note: number | null): Dot[] {
 			</p>
 			<a class="button" href={withBase(base, "/courses/")}>Voir les courses</a>
 			<p class="quiz-entry">
-				<a href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? Fais le quiz</a>
+				<a class="arrow-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? <strong>Fais le quiz</strong></a>
 			</p>
 		</div>
+	</section>
+
+	<section class="concept" aria-labelledby="concept">
+		<h2 id="concept" class="section-title alt end">Le concept</h2>
+		<div class="concept-grid">
+			<div>
+				<h3>La station d'avant la première</h3>
+				<p>
+					Une course hybride, c'est une suite de stations d'effort : pousser un sled, ramer, porter, lancer. Presque
+					toujours, on court entre les deux.
+				</p>
+				<p>
+					Tout commence à la station 1. Station 0, c'est juste avant : le moment où tu choisis ta course et où tu
+					commences à t'y préparer.
+				</p>
+			</div>
+			{/* Le parcours : la station 0 en grand, puis les suivantes qui s'éloignent. Décor seulement. */}
+			<svg class="course-line" viewBox="0 0 520 240" aria-hidden="true">
+				<path d="M96 120 C 170 20, 230 20, 282 96 S 390 214, 500 108" />
+				<circle class="zero" cx="96" cy="120" r="66" />
+				<text class="zero-label" x="96" y="146">0</text>
+				<g class="next">
+					<circle cx="248" cy="60" r="20" /><text x="248" y="67">1</text>
+					<circle cx="342" cy="157" r="20" stroke-opacity="0.8" /><text x="342" y="164">2</text>
+					<circle cx="448" cy="151" r="20" stroke-opacity="0.6" /><text x="448" y="158">3</text>
+				</g>
+			</svg>
+		</div>
+		<ul class="paths">
+			<li>
+				<a class="arrow-link" href={withBase(base, "/courses/")}>Compare</a>
+				<span>{races.length} courses, notées sur les mêmes critères.</span>
+			</li>
+			<li>
+				<a class="arrow-link" href={withBase(base, "/quiz/")}>Choisis</a>
+				<span>7 questions, une course recommandée.</span>
+			</li>
+			<li>
+				<a class="arrow-link" href={withBase(base, "/wod/")}>Essaie</a>
+				<span>Une séance de 15 ou 20 minutes, en un clic.</span>
+			</li>
+		</ul>
 	</section>
 
 	<section class="start" aria-labelledby="debuter">
@@ -72,7 +114,7 @@ function dots(note: number | null): Dot[] {
 				))
 			}
 		</ul>
-		<p><a class="method" href={withBase(base, "/methode/")}>Comment on note</a></p>
+		<p><a class="method arrow-link" href={withBase(base, "/methode/")}>Comment on note</a></p>
 	</section>
 </BaseLayout>
 
@@ -172,6 +214,100 @@ function dots(note: number | null): Dot[] {
 					transparent 62%
 				),
 				var(--hero);
+		}
+	}
+
+	.concept {
+		padding-top: var(--space-5);
+	}
+
+	.concept-grid {
+		display: grid;
+		gap: var(--space-4) var(--space-5);
+		align-items: center;
+		margin-top: var(--space-4);
+	}
+
+	.concept h3 {
+		color: var(--color-title-b);
+		font-size: 1.375rem;
+	}
+
+	.concept-grid p {
+		max-width: 32rem;
+		margin: 0 0 var(--space-3);
+	}
+
+	.course-line {
+		width: 100%;
+		max-width: 32rem;
+		justify-self: center;
+		font-family: var(--font-title);
+		font-weight: 800;
+		text-anchor: middle;
+	}
+
+	.course-line path {
+		fill: none;
+		stroke: var(--color-title-a);
+		stroke-width: 3;
+	}
+
+	.course-line circle {
+		fill: var(--color-bg);
+		stroke: var(--color-title-a);
+		stroke-width: 3;
+	}
+
+	.course-line text {
+		fill: var(--color-text);
+		font-size: 20px;
+	}
+
+	.course-line .zero {
+		stroke: var(--color-title-b);
+		stroke-width: 12;
+	}
+
+	.course-line .zero-label {
+		fill: var(--color-title-b);
+		font-size: 76px;
+	}
+
+	.paths {
+		display: grid;
+		gap: 0 var(--space-4);
+		margin: var(--space-4) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.paths li {
+		padding-block: var(--space-2) var(--space-3);
+		border-top: 1px solid var(--color-line);
+	}
+
+	.paths a {
+		display: flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		font-family: var(--font-title);
+		font-size: 1.375rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.paths span {
+		color: var(--color-text-muted);
+	}
+
+	@media (min-width: 48rem) {
+		.concept-grid {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.paths {
+			grid-template-columns: repeat(3, 1fr);
 		}
 	}
 
