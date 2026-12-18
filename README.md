@@ -2,7 +2,7 @@
 
 Trouve ta première course hybride, et commence à t'y préparer aujourd'hui.
 
-L'adresse publique sera celle fournie par Vercel après connexion du dépôt `galichetfaustine/station-0` (le site est mis à jour à chaque push sur `main`).
+Site en ligne : https://station-0.vercel.app (il est mis à jour à chaque push sur `main`).
 
 Les règles du projet sont dans [`CLAUDE.md`](CLAUDE.md), les specs dans [`docs/SPECS.md`](docs/SPECS.md).
 

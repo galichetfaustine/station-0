@@ -106,11 +106,8 @@ test("le titre, le texte, le bouton et le lien quiz restent entiers", async ({
 		expect(report.scroll).toBeLessThanOrEqual(1);
 		expect(report.copyRight).not.toBeNull();
 		expect(report.copyRight ?? 0).toBeLessThanOrEqual(report.viewWidth - 24);
-		if (width >= 1000) {
-			expect(report.copyLeft ?? 0).toBeGreaterThan(report.viewWidth / 2);
-		} else {
-			expect(report.copyLeft ?? 999).toBeLessThan(report.viewWidth / 2);
-		}
+		// Le texte est à gauche : les athlètes de la photo sont à droite.
+		expect(report.copyLeft ?? 999).toBeLessThan(report.viewWidth / 2);
 	}
 });
 
@@ -123,4 +120,22 @@ test("« Par où commencer ? » propose les 3 courses les plus accessibles", asy
 	await expect(starters.first()).toContainText("DEKA STRONG");
 	await starters.first().click();
 	await expect(page).toHaveURL(/\/courses\/deka-strong\/$/);
+});
+
+test("la section concept explique le nom et ouvre les trois parcours", async ({
+	page,
+}) => {
+	await page.goto("./");
+	const concept = page.getByRole("region", { name: "Le concept" });
+	await expect(concept).toContainText("La station d'avant la première");
+	for (const [name, path] of [
+		["Compare", "/courses/"],
+		["Choisis", "/quiz/"],
+		["Essaie", "/wod/"],
+	] as const) {
+		const link = concept.getByRole("link", { name, exact: true });
+		await expect(link).toHaveAttribute("href", path);
+		expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+	}
+	await expect(concept.locator(".button")).toHaveCount(0);
 });

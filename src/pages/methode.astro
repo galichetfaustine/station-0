@@ -64,7 +64,7 @@ const rows = [1, 2, 3, 4, 5].map((note) => ({
 		règlement officiel, jamais attribuées à la main, et chaque fiche affiche la donnée qui a produit la note.
 	</p>
 
-	<h2>Le barème</h2>
+	<h2 class="section-title">Le barème</h2>
 	<div class="table-wrap" tabindex="0" role="region" aria-label="Barème de difficulté">
 		<table>
 			<thead>
@@ -92,7 +92,7 @@ const rows = [1, 2, 3, 4, 5].map((note) => ({
 		</table>
 	</div>
 
-	<h2>Les règles</h2>
+	<h2 class="section-title alt">Les règles</h2>
 	<ul class="rules">
 		<li>On note toujours la <strong>catégorie la plus accessible</strong> de la course (Open, Everyday, Compete…).</li>
 		<li>
@@ -124,9 +124,7 @@ const rows = [1, 2, 3, 4, 5].map((note) => ({
 	}
 
 	h2 {
-		font-size: clamp(2rem, 5vw, 2.75rem);
 		margin-top: var(--space-5);
-		letter-spacing: -0.03em;
 	}
 
 	.table-wrap {

@@ -205,12 +205,12 @@ function editAnswers() {
 	}
 
 	progress::-webkit-progress-value {
-		background: var(--color-text);
+		background: var(--color-title-b);
 		border-radius: 999px;
 	}
 
 	progress::-moz-progress-bar {
-		background: var(--color-text);
+		background: var(--color-title-b);
 		border-radius: 999px;
 	}
 
@@ -230,15 +230,14 @@ function editAnswers() {
 	}
 
 	legend {
-		max-width: 14ch;
+		max-width: 16ch;
 		margin: 0 0 var(--space-4);
 		padding: 0;
 		font-family: var(--font-title);
-		font-size: clamp(2.75rem, 8vw, 4.5rem);
-		font-weight: 800;
-		line-height: 0.92;
-		letter-spacing: -0.03em;
-		text-transform: none;
+		font-size: clamp(2.5rem, 7vw, 3.75rem);
+		font-weight: 700;
+		line-height: 1.05;
+		letter-spacing: -0.045em;
 		text-wrap: balance;
 	}
 
@@ -259,17 +258,16 @@ function editAnswers() {
 	.choice:has(:checked) {
 		background: var(--color-surface);
 		box-shadow:
-			inset 0 2px 0 var(--color-text),
-			inset 0 -2px 0 var(--color-text);
+			inset 0 2px 0 var(--color-title-a),
+			inset 0 -2px 0 var(--color-title-a);
 	}
 
 	.label {
 		font-family: var(--font-title);
-		font-size: clamp(1.35rem, 4vw, 1.75rem);
-		font-weight: 800;
-		line-height: 1.05;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
+		font-size: clamp(1.125rem, 3vw, 1.375rem);
+		font-weight: 700;
+		line-height: 1.25;
+		letter-spacing: -0.02em;
 	}
 
 	@media (hover: hover) {

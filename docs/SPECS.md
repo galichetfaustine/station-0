@@ -25,7 +25,7 @@ Station 0 aide un débutant ou un intermédiaire à trouver la course hybride fa
 2. *« Je compare »* → catalogue filtrable → fiche course → prochaine date.
 3. *« Je veux essayer »* → générateur de WOD inspiré d'une course → minuteur → retour vers la fiche de la course.
 
-Chaque fiche course propose « Essayer un WOD inspiré de cette course », et chaque résultat de quiz propose un WOD ciblé sur le point faible détecté.
+Chaque fiche course propose « Essayer un WOD inspiré de cette course », et chaque résultat de quiz propose un WOD de la course recommandée.
 
 **Hors périmètre V1 :** comptes et favoris, mesure d'audience, inscription ou paiement sur le site, prix des billets, notifications, version anglaise, IA.
 
@@ -49,7 +49,7 @@ Neuf choix restent ouverts. Pour chacun, je recommande une option et tu passes l
 | D5 | Spartan Sprint (course à obstacles 5 km) | **Ne pas l'inclure en V1** : ce n'est pas une course fitness hybride et ça brouille les recommandations du quiz. | L'ajouter comme 11e course « cousine », marquée à part. | Modifié : incluse comme 11e course « cousine » |
 | D6 | Mode du générateur de WOD | **Tout aléatoire en 1 clic**, avec des verrous optionnels (course, niveau, matériel, format). Le time cap (15 ou 20 min) est la seule contrainte toujours respectée. | Formulaire obligatoire avant de générer. | Validé |
 | D7 | Résultat du quiz | **1 course + 1 alternative**, l'alternative n'apparaît que si son score dépasse 60 % et qu'elle vient d'un autre organisateur. | Toujours afficher une alternative. | Validé |
-| D8 | Typographies | **Barlow Condensed** (titres, proche du logo) + **Inter** (texte), libres de droits, hébergées sur le site. | Autre paire condensée + linéale. | Validé |
+| D8 | Typographies | **Plus Jakarta Sans** (titres) + **Inter** (texte), libres de droits, hébergées sur le site. | Barlow Condensed pour les titres (choix initial). | Modifié (2026-12-18) |
 | D9 | Thème | **Sombre uniquement** : fond encre et texte clair sur tout le site. Le mode clair du téléphone ne change pas les pages. | Clair automatique si le téléphone est en mode clair. | Modifié (2026-11-20) |
 
 ## 4. F1 — Catalogue de courses (fonctionnalité principale)
@@ -89,7 +89,7 @@ Spartan Sprint porte un badge « Course à obstacles » ; un filtre « Type : hy
 3. Les 4 catégories notées de 1 à 5, chacune avec un « Pourquoi 3/5 ? » qui affiche les données du barème.
 4. Les 3 prochaines dates en France et pays proches, avec ville, pays et lien d'inscription ; mention « Dates vérifiées le … ».
 5. Lien vers le site officiel. Pour HYROX, les liens (site et inscriptions) pointent uniquement vers la page d'accueil de hyrox.com, avec la mention « Inscriptions sur hyrox.com » (art. 7.4 de leurs conditions d'utilisation).
-6. Bouton « Essayer un WOD inspiré de cette course » (générateur pré-réglé).
+6. Lien « Essayer un WOD inspiré de cette course » vers `/wod/?course={slug}` (générateur pré-réglé). Ce n'est pas un second bouton plein : l'inscription l'est déjà.
 7. Lien « Pas sûr que ce soit pour toi ? Fais le quiz ».
 
 ### Données d'une course (un fichier JSON par course, validé par un schéma)
@@ -241,11 +241,11 @@ Score de compatibilité = 100 − 8 × pénalité totale, borné entre 0 et 100 
 
 - **La course recommandée** : nom, score, « Pourquoi elle te va » (les 2 catégories où l'écart est le plus faible), « Point d'attention » (la catégorie au plus gros écart positif), prochaine date, bouton vers la fiche.
 - **Une alternative** si son score dépasse 60 % et qu'elle vient d'un autre organisateur (D7).
-- **Un WOD pour progresser** : lien vers le générateur, ciblé sur la catégorie du point d'attention.
-- **Si aucune course ne dépasse 40 %** : on montre la plus accessible avec un message honnête (« Pas encore, mais voici par où commencer ») et un WOD débutant.
+- **Un WOD pour progresser** : lien vers `/wod/?course={slug}` de la course recommandée. Le point d'attention reste affiché sur le résultat ; il ne devient pas un paramètre.
+- **Si aucune course ne dépasse 40 %** : on montre la plus accessible avec un message honnête (« Pas encore, mais voici par où commencer »). Le lien WOD verrouille cette course. Le niveau reste débutant, le défaut du générateur, sans paramètre `niveau`.
 - Les réponses sont dans l'URL du résultat : partageable, et rien n'est stocké.
 
-**Précision (US2.3).** « L'écart le plus faible » est la plus petite valeur absolue de (note − niveau du profil). À égalité, l'ordre des catégories du barème : course, force, cardio, gym. Le point d'attention est la catégorie au plus grand écart positif ; à égalité, le même ordre. S'il n'y a aucun écart positif, on n'affiche pas de point d'attention. « Dépasse 40 % » et « dépasse 60 % » sont stricts : 40 % et 60 % ne suffisent pas. Ces deux seuils sont dans `data/config/quiz.json`. Sous le seuil, « la plus accessible » est la note globale la plus basse parmi les courses encore classées (le format choisi reste respecté) ; à note égale, le nom en français, comme le catalogue. L'alternative est la première course suivante du classement dont le score dépasse 60 % et dont l'organisateur est différent. L'adresse du résultat contient les 7 réponses, sans `etape` : la rouvrir redonne le même résultat. Le lien « WOD pour progresser » mène à `/wod`. Le pré-réglage depuis le quiz arrive avec US3.5 : pour l'instant ce lien n'ajoute pas `?course=`.
+**Précision (US2.3).** « L'écart le plus faible » est la plus petite valeur absolue de (note − niveau du profil). À égalité, l'ordre des catégories du barème : course, force, cardio, gym. Le point d'attention est la catégorie au plus grand écart positif ; à égalité, le même ordre. S'il n'y a aucun écart positif, on n'affiche pas de point d'attention. « Dépasse 40 % » et « dépasse 60 % » sont stricts : 40 % et 60 % ne suffisent pas. Ces deux seuils sont dans `data/config/quiz.json`. Sous le seuil, « la plus accessible » est la note globale la plus basse parmi les courses encore classées (le format choisi reste respecté) ; à note égale, le nom en français, comme le catalogue. L'alternative est la première course suivante du classement dont le score dépasse 60 % et dont l'organisateur est différent. L'adresse du résultat contient les 7 réponses, sans `etape` : la rouvrir redonne le même résultat. Le lien « WOD pour progresser » mène à `/wod/?course={slug}` de la course recommandée, y compris sous 40 % (la course affichée). Aucun autre paramètre.
 
 ### Tests de référence
 
@@ -365,7 +365,7 @@ La page `/wod` remplace « Bientôt disponible ». Le WOD est dans la navigation
 - L'adresse ne contient un verrou que s'il est posé :
   - `graine` : lettres minuscules et chiffres, de 8 à 64 caractères. Présente, la séance s'affiche tout de suite. Absente, la page attend le clic.
   - `cap` : `15` ou `20`.
-  - `course` : slug d'une course du catalogue, ou `mix`. Un slug inconnu est ignoré. `?course=slug` verrouille la course avant le premier tirage : c'est le contrat des liens qui viendront des fiches et du quiz.
+  - `course` : slug d'une course du catalogue, ou `mix`. Un slug inconnu est ignoré. `?course=slug` verrouille la course avant le premier tirage. La fiche envoie son slug, le quiz celui de la course recommandée (US3.5). Pas d'autre paramètre.
   - `niveau` : `intermediaire` ou `confirme`. Absent, ou `debutant` : débutant.
   - `materiel` : `aucun`, `halteresKettlebell` ou `salleComplete`.
   - `format` : `amrap`, `emom`, `forTime` ou `intervalles`.
@@ -379,29 +379,41 @@ La page `/wod` remplace « Bientôt disponible ». Le WOD est dans la navigation
 - Bips sonores ; vibration sur les téléphones qui la permettent ; l'écran reste allumé pendant la séance (API Wake Lock du navigateur).
 - Le temps est calculé à partir de l'horloge, pas en additionnant des secondes : il reste juste même si le téléphone ralentit l'onglet.
 
+### Minuteur (US3.4)
+
+Le minuteur est sur la page de la séance. Il dure `sessionSeconds`, la durée déjà calculée par le générateur.
+
+- AMRAP : compte à rebours de cette durée. For Time : chronomètre qui s'arrête à cette durée. EMOM : les chiffres montrent le temps qui reste dans la minute, avec le nom de l'exercice en cours. Intervalles : 40 s de travail puis 20 s de repos, un tour après l'autre.
+- Décompte de 10 s. Bip à 3, à 2, à 1 et au départ. EMOM : bip en plus à chaque minute. Intervalles : bip au passage entre travail et repos. AMRAP et For Time bipent au départ et à la fin.
+- Pause et reprise : le temps passé en pause ne compte pas. Le compteur de tours n'augmente qu'au tap, il ne se déduit pas.
+- Si l'onglet ralentit ou si l'écran se verrouille, au retour on relit l'horloge. Un seul bip est joué, le dernier. L'écran reste allumé pendant la séance, pause comprise (Wake Lock), puis le téléphone peut se rendormir à la fin.
+- Une seule action pleine : « Lancer », qui devient « Pause », « Reprendre », puis « Recommencer ». « Relancer » passe en bouton discret dès que la séance est affichée. Les chiffres sont en encre sur un fond corail, la couleur du temps qui défile (§9).
+
 ## 9. Direction artistique
 
-La DA reprend le moodboard Allygn : fond encre, orange réservé aux actions, lavande pour tout ce qui se fait à deux, cobalt pour les grands aplats. Ces couleurs deviennent des variables CSS, seule source de vérité du style.
+La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos en noir et blanc où seules les tenues sont en couleur, corail et cobalt qui se répondent. Ces couleurs sont des variables CSS (`src/styles/tokens.css`), seule source de vérité du style.
 
 | Couleur | Code | Rôle dans Station 0 |
 | --- | --- | --- |
-| Encre | #0B0B0F | Fond de toutes les pages |
-| Orange | #FF8A3D | « Toi » : boutons d'action, CTA, temps qui défile dans le minuteur |
-| Lavande | #A99BFF | « Ton binôme » : badges Duo et Équipe, filtres de format, mode Doubles |
-| Cobalt | #3D48FF | Fonds forts : en-tête des fiches, bandeau du résultat du quiz |
+| Charbon (encre) | #1A1A1A | Fond de toutes les pages, texte sur corail et sur cobalt clair |
+| Corail | #EF8A6E | Le « 0 » du logo, un titre sur deux, pastilles de note, temps qui défile dans le minuteur, focus |
+| Cobalt | #4552CE | Bouton d'action (un seul par écran), grands aplats : en-tête des fiches, bandeau du résultat du quiz |
+| Cobalt clair | #7F8CF7 | L'autre titre sur deux, badges Duo et Équipe |
 
-**Principes tirés des références :**
+**Principes :**
 
-- Gros chiffres comme élément graphique (les « 11.43 km » du moodboard) : notes /5, distances, minuteur.
-- Titres en capitales condensées très grasses, texte courant sobre (D8). Exception : le grand titre de l'accueil reste en minuscules (« Trouve ta première course. »), posé sur une photo de course. Le menu y est une ligne fine. Le premier mot est en cobalt éclairci `#6D7CFF`, parce que le cobalt brut ne contraste pas assez sur l'encre. La photo est décorative : on peut la remplacer par un autre fichier du même nom.
-- Le site entier reste sombre, comme l'accueil : fond encre et texte clair, même si le téléphone est en mode clair. Le mode clair ne remet plus les pages en beige. Le menu des pages intérieures est une ligne fine, sans grand logo en capitales ni pastille autour de la page en cours. La page en cours est soulignée, et signalée aux lecteurs d'écran. Les listes sont des lignes, comme « Par où commencer » : une course par ligne, la note écrite et en pastilles. Beaucoup d'air, une seule action orange par écran.
+- « Station 0 » domine l'en-tête : grand, très gras, le « 0 » en corail. Le menu reste petit et fin à côté (dessous sur téléphone). La page en cours est soulignée, et signalée aux lecteurs d'écran.
+- Titres en Plus Jakarta Sans, en minuscules, lettres serrées (D8). Les titres de section alternent cobalt clair et corail, suivis d'un trait qui s'efface.
+- Gros chiffres comme élément graphique : notes /5, distances, minuteur.
+- Accueil : photo plein cadre de course hybride (sled push), noir et blanc avec tenues corail et cobalt ; texte en bas à gauche. L'image est décorative et générée pour le site, sans marque ni visage : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
+- Boutons peu arrondis (6 px), jamais en pilule. Liens secondaires isolés : sans soulignement, avec une flèche corail ; soulignés au survol.
+- Le site entier reste sombre, même si le téléphone est en mode clair. Catalogue et fiches gardent des listes en lignes. Beaucoup d'air, une seule action pleine (cobalt) par écran.
 - Jauges de difficulté en segments (5 pastilles), lisibles en un coup d'œil.
 
 **Règles d'accessibilité (non négociables) :**
 
-- Texte sur orange ou lavande : toujours en encre, jamais en blanc (le blanc sur orange ne passe pas le contraste minimum).
-- Texte sur cobalt : toujours en blanc (l'encre sur cobalt ne fait que 3,3:1).
-- L'orange et la lavande portent toujours un texte encre : le blanc dessus ne passe pas le contraste. Le contour de focus reste orange, lisible sur l'encre.
+- Texte sur cobalt : toujours en blanc. Texte sur corail ou cobalt clair : toujours en encre.
+- Le cobalt brut ne sert jamais de couleur de texte sur le charbon (pas assez de contraste) : on utilise le cobalt clair.
 - Contraste vérifié automatiquement : 4,5:1 pour le texte, 3:1 pour les éléments d'interface.
 - Une information n'est jamais portée par la couleur seule : le badge Duo dit « Duo ».
 - Zones tactiles d'au moins 44 × 44 px, utile en salle avec les mains moites.
@@ -418,7 +430,7 @@ Le site est statique : des pages HTML générées à l'avance, avec du JavaScrip
 | Langage | **TypeScript 6** en mode strict (la 7 n'est pas encore acceptée par les outils Astro et Svelte) | Les erreurs de données et de logique sont détectées avant la mise en ligne. |
 | Îlots interactifs | **Svelte 5** (D2) | Peu de JavaScript envoyé, code lisible. |
 | Style | **CSS natif** (variables, nesting, container queries) | Aucune dépendance qui peut être dépréciée ; les navigateurs actuels savent tout faire. |
-| Polices | Barlow Condensed + Inter, hébergées sur le site via l'API Fonts d'Astro | Pas d'appel à Google, donc pas de question RGPD. |
+| Polices | Plus Jakarta Sans + Inter, hébergées sur le site via l'API Fonts d'Astro | Pas d'appel à Google, donc pas de question RGPD. |
 | Runtime | **Node.js 26** (LTS le 28/10/2026, fin de vie avril 2029), fixé dans `.nvmrc` et `engines` | Astro 7 exige Node 22.23 minimum ; on vise la LTS avec la fin de vie la plus lointaine. |
 | Tests | **Vitest** (logique), **Playwright** (parcours), **axe-core** (accessibilité) | Les règles du quiz et du générateur sont du code pur, faciles à tester. |
 | Qualité | **Biome** (lint et formatage en un outil, hors fichiers Markdown) | Un seul outil au lieu de deux ; activement maintenu (vérifié au Lot 0). |
@@ -499,6 +511,7 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
 - **US1.6** En tant que mainteneuse, je veux corriger une date à la main afin de ne pas dépendre du collecteur.
   - Une entrée de `events-manual/` remplace la donnée collectée au prochain build.
 - **US1.7** Page d'accueil : la promesse et l'entrée vers le catalogue.
+- **US1.8** Section « Le concept » sur l'accueil, entre la photo et « Par où commencer » : ce qu'est une course hybride, pourquoi le nom Station 0, puis les trois parcours du §2 en liens simples (Compare, Choisis, Essaie), sans deuxième bouton plein.
 
 ### Lot 2 — Quiz (taille M)
 
@@ -522,6 +535,7 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
   - 4 modes, décompte de 10 s, pause, compteur de tours, bips, vibration si possible, écran maintenu allumé.
   - Dérive inférieure à 1 s sur 20 min.
 - **US3.5** Depuis une fiche course ou un résultat de quiz, le générateur s'ouvre pré-réglé.
+  - La fiche ouvre `/wod/?course={slug}` de cette course. Le quiz ouvre `/wod/?course={slug}` de la course recommandée. Le générateur verrouille cette course. Pas d'autre paramètre.
 
 ### Lot 4 — Finitions (taille M)
 

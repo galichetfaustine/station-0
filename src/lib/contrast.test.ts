@@ -65,6 +65,10 @@ const usedPairs: Array<[string, string, number]> = [
 	["--color-text-muted", "--color-bg", TEXT],
 	["--color-text-muted", "--color-surface", TEXT],
 	["--color-action-text", "--color-action-bg", TEXT],
+	["--color-time-text", "--color-time-bg", TEXT],
+	["--color-title-a", "--color-bg", TEXT],
+	["--color-title-b", "--color-bg", TEXT],
+	["--color-title-b", "--color-surface", UI],
 	["--color-duo-text", "--color-duo-bg", TEXT],
 	["--color-band-text", "--color-band-bg", TEXT],
 	["--color-focus", "--color-bg", UI],
@@ -86,28 +90,16 @@ describe.each(Object.entries(themes))("contrastes du thème %s", (_, tokens) => 
 
 describe("règles de la DA", () => {
 	it("le fond reste l'encre, même dans la lecture du mode clair", () => {
-		expect(themes.sombre["--color-bg"]).toBe("#0b0b0f");
-		expect(themes.clair["--color-bg"]).toBe("#0b0b0f");
+		expect(themes.sombre["--color-bg"]).toBe("#1a1a1a");
+		expect(themes.clair["--color-bg"]).toBe("#1a1a1a");
 		expect(themes.clair["--color-text"]).toBe("#ffffff");
 	});
 
-	it("le titre posé sur la photo d'accueil passe le contraste sur l'encre", () => {
-		const tokens = themes.sombre;
-		for (const name of [
-			"--color-headline",
-			"--color-on-ink",
-			"--color-on-ink-muted",
-		]) {
-			expect(
-				contrastRatio(tokens[name] as string, tokens["--color-ink"] as string),
-			).toBeGreaterThanOrEqual(TEXT);
-		}
-		expect(themes.clair["--color-headline"]).toBe("#6d7cff");
-	});
-
-	it("le texte sur orange et sur lavande est toujours en encre", () => {
+	it("le texte est blanc sur cobalt, en encre sur corail et sur cobalt clair", () => {
 		for (const tokens of Object.values(themes)) {
-			expect(tokens["--color-action-text"]).toBe(tokens["--color-ink"]);
+			expect(tokens["--color-action-text"]).toBe(tokens["--color-white"]);
+			expect(tokens["--color-band-text"]).toBe(tokens["--color-white"]);
+			expect(tokens["--color-time-text"]).toBe(tokens["--color-ink"]);
 			expect(tokens["--color-duo-text"]).toBe(tokens["--color-ink"]);
 		}
 	});

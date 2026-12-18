@@ -39,22 +39,8 @@ const quizRaces = races.map((race) => toQuizFacts(race, baremeConfig));
 </BaseLayout>
 
 <style>
-	/* Fond encre même en mode clair. Le menu est hors de cette zone,
-	   mais il lit les mêmes couleurs, donc il reste lisible. */
-	:global(:root:has(.quiz-screen)) {
-		--color-bg: var(--color-ink);
-		--color-surface: var(--color-ink-surface);
-		--color-text: var(--color-on-ink);
-		--color-text-muted: var(--color-on-ink-muted);
-		--color-line: var(--color-ink-line);
-		--color-focus: var(--color-orange);
-		background-color: var(--color-ink);
-		color-scheme: dark;
-	}
-
 	h1 {
 		font-size: clamp(2rem, 5vw, 2.75rem);
-		letter-spacing: -0.03em;
 	}
 
 	.intro {
