@@ -236,7 +236,7 @@ $effect(() => {
 	input {
 		width: 1.25rem;
 		height: 1.25rem;
-		accent-color: var(--color-text);
+		accent-color: var(--color-title-a);
 	}
 
 	select {
@@ -324,7 +324,7 @@ $effect(() => {
 		width: 10px;
 		height: 10px;
 		border-radius: 50%;
-		background: var(--color-text);
+		background: var(--color-title-b);
 	}
 
 	.dots i.empty {
@@ -333,8 +333,8 @@ $effect(() => {
 	}
 
 	.dots i.half {
-		background: linear-gradient(90deg, var(--color-text) 50%, transparent 50%);
-		box-shadow: inset 0 0 0 1.5px var(--color-text);
+		background: linear-gradient(90deg, var(--color-title-b) 50%, transparent 50%);
+		box-shadow: inset 0 0 0 1.5px var(--color-title-b);
 	}
 
 	.global.pending {

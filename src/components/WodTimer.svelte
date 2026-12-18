@@ -296,8 +296,8 @@ onDestroy(() => {
 		gap: var(--space-2);
 		padding: var(--space-4) var(--space-3);
 		border-radius: var(--radius);
-		background: var(--color-action-bg);
-		color: var(--color-action-text);
+		background: var(--color-time-bg);
+		color: var(--color-time-text);
 		text-align: center;
 	}
 
@@ -312,9 +312,9 @@ onDestroy(() => {
 	.digits {
 		font-family: var(--font-title);
 		font-weight: 800;
-		font-size: clamp(5.5rem, 28vw, 10rem);
-		line-height: 0.8;
-		letter-spacing: -0.03em;
+		font-size: clamp(5rem, 25vw, 9rem);
+		line-height: 1;
+		letter-spacing: -0.02em;
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -341,7 +341,7 @@ onDestroy(() => {
 		min-width: var(--tap-min);
 		padding: var(--space-2) var(--space-4);
 		border: 1px solid var(--color-line);
-		border-radius: 999px;
+		border-radius: var(--radius-button);
 		background: var(--color-surface);
 		color: var(--color-text);
 		font: inherit;

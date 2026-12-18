@@ -20,16 +20,16 @@ h1,
 h2,
 h3 {
 	font-family: var(--font-title);
-	font-weight: 800;
-	text-transform: uppercase;
-	line-height: 1;
-	letter-spacing: 0.01em;
+	font-weight: 700;
+	line-height: 1.15;
+	letter-spacing: -0.03em;
+	text-wrap: balance;
 	margin: 0 0 var(--space-3);
 }
 
 h1 {
-	font-size: clamp(2.5rem, 10vw, 5rem);
-	letter-spacing: -0.03em;
+	font-size: clamp(2.5rem, 8vw, 3.75rem);
+	line-height: 1.05;
 }
 
 a {
@@ -72,7 +72,29 @@ main.hero-page {
 	}
 }
 
-/* Action orange : une seule par écran, texte encre (le blanc sur orange ne contraste pas) */
+/* Titre de section : couleur, puis un trait qui s'efface. « alt » passe au corail. */
+.section-title {
+	--title-color: var(--color-title-a);
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	color: var(--title-color);
+	font-size: clamp(1.5rem, 4vw, 2rem);
+
+	&::after {
+		content: "";
+		flex: 1 1 0;
+		max-width: 18rem;
+		height: 2px;
+		background: linear-gradient(90deg, var(--title-color), transparent);
+	}
+
+	&.alt {
+		--title-color: var(--color-title-b);
+	}
+}
+
+/* Action cobalt : un seul bouton plein par écran, texte blanc */
 .button {
 	display: inline-flex;
 	align-items: center;
@@ -80,15 +102,17 @@ main.hero-page {
 	min-height: var(--tap-min);
 	min-width: var(--tap-min);
 	padding: var(--space-2) var(--space-4);
-	border: 2px solid var(--color-ink);
-	border-radius: 999px;
+	border: 0;
+	border-radius: var(--radius-button);
 	background: var(--color-action-bg);
 	color: var(--color-action-text);
+	font-family: inherit;
+	font-size: 1rem;
 	font-weight: 700;
 	text-decoration: none;
 }
 
-/* Badge binôme : lavande, texte encre, le mot est toujours écrit (jamais la couleur seule) */
+/* Badge binôme : cobalt clair, texte encre, le mot est toujours écrit (jamais la couleur seule) */
 .badge-duo {
 	display: inline-block;
 	padding: var(--space-1) var(--space-2);

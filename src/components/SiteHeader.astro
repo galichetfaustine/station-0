@@ -10,11 +10,15 @@ interface Props {
 const { quiet = false } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const current = Astro.url.pathname;
+// « Station 0 » : le dernier mot prend la couleur corail.
+const cut = SITE.name.lastIndexOf(" ");
+const brand = SITE.name.slice(0, cut);
+const brandEnd = SITE.name.slice(cut + 1);
 ---
 
 <header class:list={["site-header", { quiet }]}>
 	<div class="container inner">
-		<a class="logo" href={withBase(base, "/")}>{SITE.name}</a>
+		<a class="logo" href={withBase(base, "/")}>{brand} <span>{brandEnd}</span></a>
 		<nav aria-label="Navigation principale">
 			<ul>
 				{
@@ -35,10 +39,10 @@ const current = Astro.url.pathname;
 </header>
 
 <style>
-	/* Ligne fine, comme sur l'accueil : petit nom, pas de pastille. */
+	/* Le nom du site domine, le menu reste discret à côté. */
 	.site-header {
 		border-bottom: 1px solid var(--color-line);
-		color: var(--color-on-ink);
+		color: var(--color-text);
 	}
 
 	.inner {
@@ -46,7 +50,7 @@ const current = Astro.url.pathname;
 		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
-		gap: var(--space-2);
+		gap: 0 var(--space-5);
 		padding-block: var(--space-2);
 	}
 
@@ -55,11 +59,32 @@ const current = Astro.url.pathname;
 		align-items: center;
 		min-height: var(--tap-min);
 		min-width: var(--tap-min);
-		font-family: var(--font-text);
-		font-size: 1rem;
-		font-weight: 500;
+		gap: 0.25em;
+		font-family: var(--font-title);
+		font-size: clamp(1.75rem, 6vw, 2.25rem);
+		font-weight: 800;
+		letter-spacing: -0.04em;
+		line-height: 1;
 		text-transform: none;
 		text-decoration: none;
+	}
+
+	.logo span {
+		color: var(--color-title-b);
+	}
+
+	/* Écran large : le menu suit le nom, comme sur la maquette. */
+	@media (min-width: 48rem) {
+		.inner {
+			justify-content: flex-start;
+		}
+	}
+
+	/* Téléphone : le menu s'aligne sous le nom. */
+	@media (max-width: 26rem) {
+		nav {
+			margin-left: calc(-1 * var(--space-3));
+		}
 	}
 
 	ul {
@@ -89,7 +114,9 @@ const current = Astro.url.pathname;
 		&[aria-current="page"] {
 			font-weight: 700;
 			text-decoration: underline;
-			text-underline-offset: 0.3em;
+			text-decoration-color: var(--color-title-b);
+			text-decoration-thickness: 3px;
+			text-underline-offset: 0.45em;
 		}
 	}
 

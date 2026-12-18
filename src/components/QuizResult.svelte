@@ -124,14 +124,15 @@ function nextDate(slug: string): string {
 	}
 
 	h2 {
-		max-width: 8ch;
-		font-size: clamp(4.25rem, 12vw, 6.75rem);
-		line-height: 0.86;
-		letter-spacing: -0.03em;
+		max-width: 10ch;
+		font-size: clamp(3.25rem, 10vw, 5.5rem);
+		line-height: 1;
+		letter-spacing: -0.05em;
 		text-wrap: balance;
 	}
 
 	h3 {
+		color: var(--color-title-a);
 		font-size: clamp(1.35rem, 3vw, 1.75rem);
 		letter-spacing: -0.02em;
 	}
@@ -165,11 +166,10 @@ function nextDate(slug: string): string {
 		padding-block: var(--space-3);
 		border-top: 1px solid var(--color-line);
 		font-family: var(--font-title);
-		font-size: clamp(1.35rem, 4vw, 1.75rem);
+		font-size: clamp(1.125rem, 3vw, 1.375rem);
 		font-weight: 800;
 		line-height: 1.05;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
+		letter-spacing: -0.02em;
 	}
 
 	.button {
@@ -191,8 +191,7 @@ function nextDate(slug: string): string {
 		font-size: clamp(1.75rem, 4vw, 2.25rem);
 		font-weight: 800;
 		line-height: 1;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
+		letter-spacing: -0.02em;
 		text-decoration: none;
 	}
 

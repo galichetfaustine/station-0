@@ -32,7 +32,7 @@ Dépôt : https://github.com/galichetfaustine/station-0 — site en ligne : http
 | D5 | **Spartan Sprint inclus** comme 11e course « cousine » (badge « Course à obstacles », filtre « Type ») |
 | D6 | Générateur : tout aléatoire en 1 clic, verrous optionnels, le time cap (15 ou 20 min) est toujours respecté |
 | D7 | Quiz : 1 course + 1 alternative si son score > 60 % et autre organisateur |
-| D8 | Typos : Barlow Condensed (titres) + Inter (texte), auto-hébergées |
+| D8 | Typos : Plus Jakarta Sans (titres) + Inter (texte), auto-hébergées |
 | D9 | **Thème sombre uniquement** : le mode clair du téléphone ne change pas les pages |
 
 ## Stack
@@ -103,14 +103,15 @@ docs/               SPECS.md, DECISIONS.md, adr/, sources-dates.md
 
 | Token | Valeur | Usage |
 | --- | --- | --- |
-| `--color-ink` | `#0B0B0F` | Fond de toutes les pages, texte sur orange et lavande |
-| `--color-orange` | `#FF8A3D` | Actions et CTA uniquement (1 action orange par écran) |
-| `--color-lavender` | `#A99BFF` | Tout ce qui se fait à deux ou en équipe (badges Duo/Équipe) |
-| `--color-cobalt` | `#3D48FF` | Grands aplats (en-têtes de fiche, bandeau de résultat) |
+| `--color-ink` | `#1A1A1A` | Fond de toutes les pages, texte sur corail et cobalt clair |
+| `--color-coral` | `#EF8A6E` | « 0 » du logo, un titre sur deux, pastilles de note, temps du minuteur, focus |
+| `--color-cobalt` | `#4552CE` | Bouton d'action (1 seul par écran), grands aplats (en-tête de fiche, résultat du quiz) |
+| `--color-cobalt-light` | `#7F8CF7` | L'autre titre sur deux, badges Duo/Équipe |
 
-- Utilise les rôles de `src/styles/tokens.css` (`--color-action-bg`, `--color-duo-bg`, `--color-band-bg`…), jamais les couleurs brutes dans les composants.
-- Texte sur orange ou lavande : toujours en encre. Texte sur cobalt : toujours en blanc.
-- Le site entier reste sombre, même si le téléphone est en mode clair. Le contour de focus est orange.
+- Utilise les rôles de `src/styles/tokens.css` (`--color-action-bg`, `--color-title-a`, `--color-band-bg`…), jamais les couleurs brutes dans les composants.
+- Texte sur cobalt : toujours en blanc. Texte sur corail ou cobalt clair : toujours en encre. Jamais de cobalt brut en texte sur le fond.
+- Titres de section : classe `.section-title` (et `.alt` pour le corail). Boutons : `--radius-button`, jamais en pilule.
+- Le site entier reste sombre, même si le téléphone est en mode clair.
 - Contrastes : 4,5:1 pour le texte, 3:1 pour l'interface. Toute nouvelle combinaison de couleurs s'ajoute à la liste de `src/lib/contrast.test.ts`.
 - Jamais d'information portée par la couleur seule. Zones tactiles ≥ 44 × 44 px.
 

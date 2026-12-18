@@ -49,7 +49,7 @@ Neuf choix restent ouverts. Pour chacun, je recommande une option et tu passes l
 | D5 | Spartan Sprint (course à obstacles 5 km) | **Ne pas l'inclure en V1** : ce n'est pas une course fitness hybride et ça brouille les recommandations du quiz. | L'ajouter comme 11e course « cousine », marquée à part. | Modifié : incluse comme 11e course « cousine » |
 | D6 | Mode du générateur de WOD | **Tout aléatoire en 1 clic**, avec des verrous optionnels (course, niveau, matériel, format). Le time cap (15 ou 20 min) est la seule contrainte toujours respectée. | Formulaire obligatoire avant de générer. | Validé |
 | D7 | Résultat du quiz | **1 course + 1 alternative**, l'alternative n'apparaît que si son score dépasse 60 % et qu'elle vient d'un autre organisateur. | Toujours afficher une alternative. | Validé |
-| D8 | Typographies | **Barlow Condensed** (titres, proche du logo) + **Inter** (texte), libres de droits, hébergées sur le site. | Autre paire condensée + linéale. | Validé |
+| D8 | Typographies | **Plus Jakarta Sans** (titres) + **Inter** (texte), libres de droits, hébergées sur le site. | Barlow Condensed pour les titres (choix initial). | Modifié (2026-12-18) |
 | D9 | Thème | **Sombre uniquement** : fond encre et texte clair sur tout le site. Le mode clair du téléphone ne change pas les pages. | Clair automatique si le téléphone est en mode clair. | Modifié (2026-11-20) |
 
 ## 4. F1 — Catalogue de courses (fonctionnalité principale)
@@ -387,31 +387,33 @@ Le minuteur est sur la page de la séance. Il dure `sessionSeconds`, la durée d
 - Décompte de 10 s. Bip à 3, à 2, à 1 et au départ. EMOM : bip en plus à chaque minute. Intervalles : bip au passage entre travail et repos. AMRAP et For Time bipent au départ et à la fin.
 - Pause et reprise : le temps passé en pause ne compte pas. Le compteur de tours n'augmente qu'au tap, il ne se déduit pas.
 - Si l'onglet ralentit ou si l'écran se verrouille, au retour on relit l'horloge. Un seul bip est joué, le dernier. L'écran reste allumé pendant la séance, pause comprise (Wake Lock), puis le téléphone peut se rendormir à la fin.
-- Une seule action orange : « Lancer », qui devient « Pause », « Reprendre », puis « Recommencer ». « Relancer » passe en bouton discret dès que la séance est affichée. Les chiffres sont en encre sur un fond orange, la couleur du temps qui défile (§9).
+- Une seule action pleine : « Lancer », qui devient « Pause », « Reprendre », puis « Recommencer ». « Relancer » passe en bouton discret dès que la séance est affichée. Les chiffres sont en encre sur un fond corail, la couleur du temps qui défile (§9).
 
 ## 9. Direction artistique
 
-La DA reprend le moodboard Allygn : fond encre, orange réservé aux actions, lavande pour tout ce qui se fait à deux, cobalt pour les grands aplats. Ces couleurs deviennent des variables CSS, seule source de vérité du style.
+La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos en noir et blanc où seules les tenues sont en couleur, corail et cobalt qui se répondent. Ces couleurs sont des variables CSS (`src/styles/tokens.css`), seule source de vérité du style.
 
 | Couleur | Code | Rôle dans Station 0 |
 | --- | --- | --- |
-| Encre | #0B0B0F | Fond de toutes les pages |
-| Orange | #FF8A3D | « Toi » : boutons d'action, CTA, temps qui défile dans le minuteur |
-| Lavande | #A99BFF | « Ton binôme » : badges Duo et Équipe, filtres de format, mode Doubles |
-| Cobalt | #3D48FF | Fonds forts : en-tête des fiches, bandeau du résultat du quiz |
+| Charbon (encre) | #1A1A1A | Fond de toutes les pages, texte sur corail et sur cobalt clair |
+| Corail | #EF8A6E | Le « 0 » du logo, un titre sur deux, pastilles de note, temps qui défile dans le minuteur, focus |
+| Cobalt | #4552CE | Bouton d'action (un seul par écran), grands aplats : en-tête des fiches, bandeau du résultat du quiz |
+| Cobalt clair | #7F8CF7 | L'autre titre sur deux, badges Duo et Équipe |
 
-**Principes tirés des références :**
+**Principes :**
 
-- Gros chiffres comme élément graphique (les « 11.43 km » du moodboard) : notes /5, distances, minuteur.
-- Titres en capitales condensées très grasses, texte courant sobre (D8). Exception : le grand titre de l'accueil reste en minuscules (« Trouve ta première course. »), posé sur une photo de course. Le menu y est une ligne fine. Le premier mot est en cobalt éclairci `#6D7CFF`, parce que le cobalt brut ne contraste pas assez sur l'encre. La photo est décorative : on peut la remplacer par un autre fichier du même nom.
-- Le site entier reste sombre, comme l'accueil : fond encre et texte clair, même si le téléphone est en mode clair. Le mode clair ne remet plus les pages en beige. Le menu des pages intérieures est une ligne fine, sans grand logo en capitales ni pastille autour de la page en cours. La page en cours est soulignée, et signalée aux lecteurs d'écran. Les listes sont des lignes, comme « Par où commencer » : une course par ligne, la note écrite et en pastilles. Beaucoup d'air, une seule action orange par écran.
+- « Station 0 » domine l'en-tête : grand, très gras, le « 0 » en corail. Le menu reste petit et fin à côté (dessous sur téléphone). La page en cours est soulignée, et signalée aux lecteurs d'écran.
+- Titres en Plus Jakarta Sans, en minuscules, lettres serrées (D8). Les titres de section alternent cobalt clair et corail, suivis d'un trait qui s'efface.
+- Gros chiffres comme élément graphique : notes /5, distances, minuteur.
+- Accueil : photo plein cadre de course hybride (sled push), noir et blanc avec tenues corail et cobalt ; texte en bas à gauche. L'image est décorative et générée pour le site, sans marque ni visage : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
+- Boutons peu arrondis (6 px), jamais en pilule.
+- Le site entier reste sombre, même si le téléphone est en mode clair. Catalogue et fiches gardent des listes en lignes. Beaucoup d'air, une seule action pleine (cobalt) par écran.
 - Jauges de difficulté en segments (5 pastilles), lisibles en un coup d'œil.
 
 **Règles d'accessibilité (non négociables) :**
 
-- Texte sur orange ou lavande : toujours en encre, jamais en blanc (le blanc sur orange ne passe pas le contraste minimum).
-- Texte sur cobalt : toujours en blanc (l'encre sur cobalt ne fait que 3,3:1).
-- L'orange et la lavande portent toujours un texte encre : le blanc dessus ne passe pas le contraste. Le contour de focus reste orange, lisible sur l'encre.
+- Texte sur cobalt : toujours en blanc. Texte sur corail ou cobalt clair : toujours en encre.
+- Le cobalt brut ne sert jamais de couleur de texte sur le charbon (pas assez de contraste) : on utilise le cobalt clair.
 - Contraste vérifié automatiquement : 4,5:1 pour le texte, 3:1 pour les éléments d'interface.
 - Une information n'est jamais portée par la couleur seule : le badge Duo dit « Duo ».
 - Zones tactiles d'au moins 44 × 44 px, utile en salle avec les mains moites.
@@ -428,7 +430,7 @@ Le site est statique : des pages HTML générées à l'avance, avec du JavaScrip
 | Langage | **TypeScript 6** en mode strict (la 7 n'est pas encore acceptée par les outils Astro et Svelte) | Les erreurs de données et de logique sont détectées avant la mise en ligne. |
 | Îlots interactifs | **Svelte 5** (D2) | Peu de JavaScript envoyé, code lisible. |
 | Style | **CSS natif** (variables, nesting, container queries) | Aucune dépendance qui peut être dépréciée ; les navigateurs actuels savent tout faire. |
-| Polices | Barlow Condensed + Inter, hébergées sur le site via l'API Fonts d'Astro | Pas d'appel à Google, donc pas de question RGPD. |
+| Polices | Plus Jakarta Sans + Inter, hébergées sur le site via l'API Fonts d'Astro | Pas d'appel à Google, donc pas de question RGPD. |
 | Runtime | **Node.js 26** (LTS le 28/10/2026, fin de vie avril 2029), fixé dans `.nvmrc` et `engines` | Astro 7 exige Node 22.23 minimum ; on vise la LTS avec la fin de vie la plus lointaine. |
 | Tests | **Vitest** (logique), **Playwright** (parcours), **axe-core** (accessibilité) | Les règles du quiz et du générateur sont du code pur, faciles à tester. |
 | Qualité | **Biome** (lint et formatage en un outil, hors fichiers Markdown) | Un seul outil au lieu de deux ; activement maintenu (vérifié au Lot 0). |
