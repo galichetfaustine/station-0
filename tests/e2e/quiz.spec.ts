@@ -151,6 +151,8 @@ test("l'adresse du résultat redonne Deadly Dozen, l'alternative et le lien WOD"
 	expect(results.violations).toEqual([]);
 
 	await page.getByRole("link", { name: "WOD pour progresser" }).click();
+	await expect(page).toHaveURL(/\/wod\/\?course=deadly-dozen$/);
+	await expect(page.getByLabel("Course")).toHaveValue("deadly-dozen");
 	await expect(page.getByRole("heading", { level: 1 })).toHaveText("WOD");
 	await expect(
 		page.getByRole("navigation").getByRole("link", { name: "WOD" }),
@@ -176,6 +178,9 @@ test("sous 40 %, on montre la plus accessible et le message honnête", async ({
 		0,
 	);
 	await expect(page.locator("main .button")).toHaveCount(1);
+	await expect(
+		page.getByRole("link", { name: "WOD pour progresser" }),
+	).toHaveAttribute("href", /\/wod\/\?course=deka-strong$/);
 });
 
 test("en mode clair, le quiz reste un écran encre", async ({ page }) => {
@@ -183,7 +188,7 @@ test("en mode clair, le quiz reste un écran encre", async ({ page }) => {
 	await page.goto("quiz/");
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(11, 11, 15)",
+		"rgb(26, 26, 26)",
 	);
 	await expect(page.locator("body")).toHaveCSS("color", "rgb(255, 255, 255)");
 	await expect(page.locator(".site-header")).toHaveCSS(
@@ -200,21 +205,21 @@ test("en mode clair, le quiz reste un écran encre", async ({ page }) => {
 
 	await page.goto(reference);
 	const band = page.locator("header.band");
-	await expect(band).toHaveCSS("background-color", "rgb(61, 72, 255)");
+	await expect(band).toHaveCSS("background-color", "rgb(69, 82, 206)");
 	const name = band.getByRole("heading", { level: 2 });
 	await expect(name).toHaveCSS("color", "rgb(255, 255, 255)");
 	expect(
 		await name.evaluate((el) =>
 			Number.parseFloat(getComputedStyle(el).fontSize),
 		),
-	).toBeGreaterThanOrEqual(64);
+	).toBeGreaterThanOrEqual(50);
 	await expect(page.locator("main .button")).toHaveCount(1);
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 	await page.goto("courses/");
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(11, 11, 15)",
+		"rgb(26, 26, 26)",
 	);
 });
 

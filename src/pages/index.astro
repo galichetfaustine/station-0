@@ -31,42 +31,90 @@ function dots(note: number | null): Dot[] {
 	<section class="hero" style={`--hero: url("${hero}")`}>
 		<SiteHeader quiet />
 		<div class="hero-copy">
-			<h1><span>Trouve ta</span> première course.</h1>
+			<h1>Trouve ta <span>première course.</span></h1>
 			<p class="pitch">
 				HYROX, DEKA, ATHX, Deadly Dozen. {races.length} courses hybrides, notées de 1 à 5 d'après leur règlement.
 			</p>
 			<a class="button" href={withBase(base, "/courses/")}>Voir les courses</a>
 			<p class="quiz-entry">
-				<a href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? Fais le quiz</a>
+				<a class="arrow-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? <strong>Fais le quiz</strong></a>
 			</p>
 		</div>
 	</section>
 
+	<section class="concept" aria-labelledby="concept">
+		<h2 id="concept" class="section-title alt end">Le concept</h2>
+		<div class="concept-grid">
+			<div>
+				<h3>La station d'avant la première</h3>
+				<p>
+					Une course hybride, c'est une suite de stations d'effort : pousser un sled, ramer, porter, lancer. Presque
+					toujours, on court entre les deux.
+				</p>
+				<p>
+					Tout commence à la station 1. Station 0, c'est juste avant : le moment où tu choisis ta course et où tu
+					commences à t'y préparer.
+				</p>
+			</div>
+			{/* Le parcours : la station 0 en grand, puis les suivantes qui s'éloignent. Décor seulement. */}
+			<svg class="course-line" viewBox="0 0 520 240" aria-hidden="true">
+				<path d="M96 120 C 170 20, 230 20, 282 96 S 390 214, 500 108" />
+				<circle class="zero" cx="96" cy="120" r="66" />
+				<text class="zero-label" x="96" y="146">0</text>
+				<g class="next">
+					<circle cx="248" cy="60" r="20" /><text x="248" y="67">1</text>
+					<circle cx="342" cy="157" r="20" stroke-opacity="0.8" /><text x="342" y="164">2</text>
+					<circle cx="448" cy="151" r="20" stroke-opacity="0.6" /><text x="448" y="158">3</text>
+				</g>
+			</svg>
+		</div>
+		<ul class="paths">
+			<li>
+				<a class="arrow-link" href={withBase(base, "/courses/")}>Compare</a>
+				<span>{races.length} courses, notées sur les mêmes critères.</span>
+			</li>
+			<li>
+				<a class="arrow-link" href={withBase(base, "/quiz/")}>Choisis</a>
+				<span>7 questions, une course recommandée.</span>
+			</li>
+			<li>
+				<a class="arrow-link" href={withBase(base, "/wod/")}>Essaie</a>
+				<span>Une séance de 15 ou 20 minutes, en un clic.</span>
+			</li>
+		</ul>
+	</section>
+
 	<section class="start" aria-labelledby="debuter">
-		<h2 id="debuter">Par où commencer</h2>
+		<h2 id="debuter" class="section-title">Par où commencer</h2>
 		<ul class="starters">
 			{
 				starters.map((race) => (
 					<li>
 						<a href={withBase(base, `/courses/${race.slug}/`)}>
-							<span class="name">{race.nom}</span>
-							<span class="note">
+							<span class="tile">
+								{/* Les vagues de la maquette : décor seulement. */}
+								<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+									<path d="M0 70 C 60 20, 110 25, 160 62 S 260 95, 300 48" />
+									<path d="M0 84 C 70 48, 120 44, 170 74 S 262 92, 300 66" />
+									<path d="M0 98 C 70 80, 130 70, 180 86 S 265 92, 300 84" />
+								</svg>
+								<span class="note">
+									{formatNote(race.noteGlobale)}
+									<span class="max">/5</span>
+								</span>
 								<span class="dots" aria-hidden="true">
 									{dots(race.noteGlobale).map((dot) => (
 										<i class={dot} />
 									))}
 								</span>
-								<span>
-									{formatNote(race.noteGlobale)}
-									<span class="max">/5</span>
-								</span>
 							</span>
+							<span class="name">{race.nom}</span>
 						</a>
 					</li>
 				))
 			}
 		</ul>
-		<p><a class="method" href={withBase(base, "/methode/")}>Comment on note</a></p>
+		<p><a class="method arrow-link" href={withBase(base, "/methode/")}>Comment on note</a></p>
 	</section>
 </BaseLayout>
 
@@ -75,45 +123,46 @@ function dots(note: number | null): Dot[] {
 		position: relative;
 		display: flex;
 		align-items: flex-end;
-		justify-content: flex-end;
-		min-height: min(88vh, 44rem);
+		min-height: min(92vh, 46rem);
 		margin-inline: calc(50% - 50vw);
 		width: 100vw;
-		padding-block: 6.5rem var(--space-5);
-		/* 24 px minimum : le texte ne doit pas toucher le bord de l'écran. */
-		padding-inline: max(24px, var(--space-4));
+		padding-block: 8.5rem var(--space-5);
+		/* Aligné sur le logo à gauche ; 24 px minimum à droite, le texte ne touche pas le bord. */
+		padding-left: max(var(--space-3), calc((100vw - var(--content-max)) / 2 + var(--space-3)));
+		padding-right: 24px;
 		background-color: var(--color-ink);
 		background-image:
 			linear-gradient(
 				180deg,
-				color-mix(in srgb, var(--color-ink) 55%, transparent),
-				transparent 7rem
+				color-mix(in srgb, var(--color-ink) 80%, transparent),
+				transparent 9rem
 			),
 			linear-gradient(
-				90deg,
-				color-mix(in srgb, var(--color-ink) 15%, transparent) 0%,
-				color-mix(in srgb, var(--color-ink) 82%, transparent) 62%
+				0deg,
+				var(--color-ink) 41%,
+				transparent 62%
 			),
 			var(--hero);
-		background-position: center;
-		background-size: cover;
-		color: var(--color-on-ink);
+		/* Téléphone : la photo occupe le haut, le texte se lit dessous sans cacher le matériel. */
+		background-position: center, center, 82% 0;
+		background-size: cover, cover, auto 60%;
+		background-repeat: no-repeat;
+		color: var(--color-text);
 	}
 
-	/* Assez large pour « Trouve ta » et « première » à la taille maximale du titre,
-	   sans dépasser l'écran. Le titre est plafonné à cette boîte. */
+	/* Assez large pour « première course. » sans dépasser l'écran. */
 	.hero-copy {
-		width: min(24rem, 100%);
+		width: min(36rem, 100%);
 		max-width: 100%;
 		min-width: 0;
 	}
 
 	h1 {
 		max-width: 100%;
-		font-size: clamp(4.25rem, 9vw, 6.75rem);
-		line-height: 0.86;
-		letter-spacing: -0.03em;
-		text-transform: none;
+		margin-bottom: 0;
+		font-size: clamp(2.5rem, 6vw, 4rem);
+		line-height: 1.1;
+		letter-spacing: -0.045em;
 		overflow-wrap: normal;
 		word-break: normal;
 		hyphens: none;
@@ -121,21 +170,21 @@ function dots(note: number | null): Dot[] {
 
 	h1 span {
 		display: block;
-		color: var(--color-headline);
+		color: var(--color-title-b);
 	}
 
 	.pitch {
-		max-width: 100%;
-		margin-top: var(--space-3);
-		color: var(--color-on-ink-muted);
+		max-width: 28rem;
+		margin-block: var(--space-3) 0;
+		font-size: 1.0625rem;
 	}
 
-	.button {
+	.hero .button {
 		margin-top: var(--space-4);
 	}
 
-	.start {
-		padding-top: var(--space-5);
+	.quiz-entry {
+		margin-bottom: 0;
 	}
 
 	.quiz-entry a {
@@ -150,27 +199,137 @@ function dots(note: number | null): Dot[] {
 		hyphens: none;
 	}
 
-	h2 {
-		font-size: clamp(2rem, 5vw, 2.75rem);
-		text-transform: none;
-		letter-spacing: -0.03em;
+	/* Écran large : la photo respire à droite, l'ombre vient de la gauche. */
+	@media (min-width: 48rem) {
+		.hero {
+			background-image:
+				linear-gradient(
+					180deg,
+					color-mix(in srgb, var(--color-ink) 70%, transparent),
+					transparent 8rem
+				),
+				linear-gradient(
+					90deg,
+					color-mix(in srgb, var(--color-ink) 90%, transparent) 10%,
+					transparent 62%
+				),
+				var(--hero);
+			background-position: center, center, 78% 60%;
+			background-size: cover;
+		}
 	}
 
+	.concept {
+		padding-top: var(--space-5);
+	}
+
+	.concept-grid {
+		display: grid;
+		gap: var(--space-4) var(--space-5);
+		align-items: center;
+		margin-top: var(--space-4);
+	}
+
+	.concept h3 {
+		color: var(--color-title-b);
+		font-size: 1.375rem;
+	}
+
+	.concept-grid p {
+		max-width: 32rem;
+		margin: 0 0 var(--space-3);
+	}
+
+	.course-line {
+		width: 100%;
+		max-width: 32rem;
+		justify-self: center;
+		font-family: var(--font-title);
+		font-weight: 800;
+		text-anchor: middle;
+	}
+
+	.course-line path {
+		fill: none;
+		stroke: var(--color-title-a);
+		stroke-width: 3;
+	}
+
+	.course-line circle {
+		fill: var(--color-bg);
+		stroke: var(--color-title-a);
+		stroke-width: 3;
+	}
+
+	.course-line text {
+		fill: var(--color-text);
+		font-size: 20px;
+	}
+
+	.course-line .zero {
+		stroke: var(--color-title-b);
+		stroke-width: 12;
+	}
+
+	.course-line .zero-label {
+		fill: var(--color-title-b);
+		font-size: 76px;
+	}
+
+	.paths {
+		display: grid;
+		gap: 0 var(--space-4);
+		margin: var(--space-4) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.paths li {
+		padding-block: var(--space-2) var(--space-3);
+		border-top: 1px solid var(--color-line);
+	}
+
+	.paths a {
+		display: flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		font-family: var(--font-title);
+		font-size: 1.375rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.paths span {
+		color: var(--color-text-muted);
+	}
+
+	@media (min-width: 48rem) {
+		.concept-grid {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.paths {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.start {
+		padding-top: var(--space-5);
+	}
+
+	/* Tuiles corail et cobalt, en alternance, comme la collection de la maquette. */
 	.starters {
-		max-width: 40rem;
-		margin: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+		gap: var(--space-4) var(--space-3);
+		margin: var(--space-4) 0;
 		padding: 0;
 		list-style: none;
 	}
 
 	.starters a {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-3);
-		min-height: var(--tap-min);
-		padding-block: var(--space-3);
-		border-top: 1px solid var(--color-line);
+		display: grid;
+		gap: var(--space-2);
 		text-decoration: none;
 	}
 
@@ -178,76 +337,88 @@ function dots(note: number | null): Dot[] {
 		text-decoration: underline;
 	}
 
+	.tile {
+		--tile-bg: var(--color-time-bg);
+		--tile-text: var(--color-time-text);
+		--tile-wave: var(--color-band-bg);
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		min-height: 13rem;
+		padding: var(--space-3);
+		overflow: hidden;
+		background: var(--tile-bg);
+		color: var(--tile-text);
+	}
+
+	.starters li:nth-child(even) .tile {
+		--tile-bg: var(--color-band-bg);
+		--tile-text: var(--color-band-text);
+		--tile-wave: var(--color-time-bg);
+	}
+
+	.tile svg {
+		position: absolute;
+		inset: 34% 0 auto;
+		width: 100%;
+		height: 46%;
+		fill: none;
+		stroke: var(--tile-wave);
+		stroke-width: 3;
+	}
+
+	.tile path {
+		vector-effect: non-scaling-stroke;
+	}
+
 	.name {
 		font-family: var(--font-title);
-		font-size: 1.75rem;
-		font-weight: 800;
-		letter-spacing: 0.01em;
-		text-transform: uppercase;
+		font-size: 1.25rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
 	}
 
 	.note {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--space-2);
+		position: relative;
 		font-family: var(--font-title);
-		font-size: 1.5rem;
+		font-size: 3.5rem;
 		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+	}
+
+	.max {
+		font-size: 1.25rem;
+		letter-spacing: 0;
 	}
 
 	.dots {
+		position: relative;
 		display: inline-flex;
 		gap: 5px;
 	}
 
 	.dots i {
-		width: 10px;
-		height: 10px;
+		width: 12px;
+		height: 12px;
 		border-radius: 50%;
-		background: var(--color-text);
+		background: var(--tile-text);
 	}
 
 	.dots i.empty {
 		background: transparent;
-		box-shadow: inset 0 0 0 1.5px var(--color-line);
+		box-shadow: inset 0 0 0 1.5px var(--tile-text);
 	}
 
 	.dots i.half {
-		background: linear-gradient(90deg, var(--color-text) 50%, transparent 50%);
-		box-shadow: inset 0 0 0 1.5px var(--color-text);
-	}
-
-	.max {
-		font-size: 1rem;
-		color: var(--color-text-muted);
+		background: linear-gradient(90deg, var(--tile-text) 50%, transparent 50%);
+		box-shadow: inset 0 0 0 1.5px var(--tile-text);
 	}
 
 	.method {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--tap-min);
-	}
-
-	@media (max-width: 40rem) {
-		.hero {
-			align-items: flex-end;
-			justify-content: flex-start;
-			background-image:
-				linear-gradient(
-					180deg,
-					color-mix(in srgb, var(--color-ink) 50%, transparent),
-					transparent 6rem
-				),
-				linear-gradient(
-					180deg,
-					transparent 30%,
-					color-mix(in srgb, var(--color-ink) 90%, transparent) 68%
-				),
-				var(--hero);
-		}
-
-		.hero-copy {
-			width: 100%;
-		}
 	}
 </style>

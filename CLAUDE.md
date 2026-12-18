@@ -12,7 +12,7 @@ Trois fonctionnalités :
 
 Cible : France et pays proches. Site en français. Mobile d'abord.
 
-Dépôt : https://github.com/galichetfaustine/station-0 — l'adresse publique sera celle fournie par Vercel après connexion du dépôt.
+Dépôt : https://github.com/galichetfaustine/station-0 — site en ligne : https://galichetfaustine.github.io/station-0/
 
 ## Source de vérité
 
@@ -27,17 +27,17 @@ Dépôt : https://github.com/galichetfaustine/station-0 — l'adresse publique s
 | --- | --- |
 | D1 | Nom du site : **Station 0**, centralisé dans `src/lib/site.ts` |
 | D2 | Îlots interactifs en **Svelte 5** (`docs/adr/0001-svelte-pour-les-ilots.md`) |
-| D3 | Hébergement **Vercel** (plan gratuit, site à la racine), CI et collecte **GitHub Actions** (`docs/adr/0003-vercel.md`) |
+| D3 | Hébergement **GitHub Pages** (site dans `/station-0`), CI, déploiement et collecte **GitHub Actions** (`docs/adr/0004-retour-github-pages.md`) |
 | D4 | Mise à jour des dates : commit automatique si la validation passe, Pull Request seulement en cas d'anomalie (articulation avec la protection de `main` : point ouvert, Lot 1) |
 | D5 | **Spartan Sprint inclus** comme 11e course « cousine » (badge « Course à obstacles », filtre « Type ») |
 | D6 | Générateur : tout aléatoire en 1 clic, verrous optionnels, le time cap (15 ou 20 min) est toujours respecté |
 | D7 | Quiz : 1 course + 1 alternative si son score > 60 % et autre organisateur |
-| D8 | Typos : Barlow Condensed (titres) + Inter (texte), auto-hébergées |
-| D9 | Thème sombre par défaut, clair si le système est en mode clair |
+| D8 | Typos : Plus Jakarta Sans (titres) + Inter (texte), auto-hébergées |
+| D9 | **Thème sombre uniquement** : le mode clair du téléphone ne change pas les pages |
 
 ## Stack
 
-- **Astro 7**, sortie **statique**, `base: "/"` (les liens internes passent par `withBase()` de `src/lib/paths.ts`).
+- **Astro 7**, sortie **statique**, `base` donnée par `SITE_BASE` au déploiement, `/` en local (les liens internes passent par `withBase()` de `src/lib/paths.ts`).
 - **TypeScript 6 strict** (la 7 n'est pas encore acceptée par `@astrojs/check` et `@astrojs/svelte` ; Dependabot l'ignore).
 - **Svelte 5** pour les îlots (quiz, générateur, minuteur, filtres) uniquement.
 - **CSS natif** (variables, nesting, container queries). Pas de Tailwind, pas de librairie UI.
@@ -82,7 +82,7 @@ src/
   pages/            accueil, courses/, courses/[slug], quiz, wod, methode
   styles/           tokens.css (DA), global.css
 scripts/            validate-data, check-deprecated ; scripts/collect/ : un collecteur par source
-.github/workflows/  ci.yml, collect-dates.yml (Lot 1)
+.github/workflows/  ci.yml, deploy.yml, collect-dates.yml, rappel-dates.yml
 docs/               SPECS.md, DECISIONS.md, adr/, sources-dates.md
 ```
 
@@ -103,14 +103,15 @@ docs/               SPECS.md, DECISIONS.md, adr/, sources-dates.md
 
 | Token | Valeur | Usage |
 | --- | --- | --- |
-| `--color-ink` | `#0B0B0F` | Fond sombre, texte en mode clair |
-| `--color-orange` | `#FF8A3D` | Actions et CTA uniquement (1 action orange par écran) |
-| `--color-lavender` | `#A99BFF` | Tout ce qui se fait à deux ou en équipe (badges Duo/Équipe) |
-| `--color-cobalt` | `#3D48FF` | Grands aplats (en-têtes de fiche, bandeau de résultat) |
+| `--color-ink` | `#1A1A1A` | Fond de toutes les pages, texte sur corail et cobalt clair |
+| `--color-coral` | `#EF8A6E` | « 0 » du logo, un titre sur deux, pastilles de note, temps du minuteur, focus |
+| `--color-cobalt` | `#4552CE` | Bouton d'action (1 seul par écran), grands aplats (en-tête de fiche, résultat du quiz) |
+| `--color-cobalt-light` | `#7F8CF7` | L'autre titre sur deux, badges Duo/Équipe |
 
-- Utilise les rôles de `src/styles/tokens.css` (`--color-action-bg`, `--color-duo-bg`, `--color-band-bg`…), jamais les couleurs brutes dans les composants.
-- Texte sur orange ou lavande : toujours en encre. Texte sur cobalt : toujours en blanc.
-- En mode clair, orange et lavande uniquement en fond (texte et bordure encre) ; le focus passe en cobalt.
+- Utilise les rôles de `src/styles/tokens.css` (`--color-action-bg`, `--color-title-a`, `--color-band-bg`…), jamais les couleurs brutes dans les composants.
+- Texte sur cobalt : toujours en blanc. Texte sur corail ou cobalt clair : toujours en encre. Jamais de cobalt brut en texte sur le fond.
+- Titres de section : classe `.section-title` (et `.alt` pour le corail). Boutons : `--radius-button`, jamais en pilule.
+- Le site entier reste sombre, même si le téléphone est en mode clair.
 - Contrastes : 4,5:1 pour le texte, 3:1 pour l'interface. Toute nouvelle combinaison de couleurs s'ajoute à la liste de `src/lib/contrast.test.ts`.
 - Jamais d'information portée par la couleur seule. Zones tactiles ≥ 44 × 44 px.
 
@@ -128,7 +129,7 @@ Faustine débute en code : explique simplement ce que tu fais et pourquoi, sans 
 
 - **Avance en autonomie** sur chaque user story, sans plan à faire valider avant. Ne t'arrête pour demander que si une spec est ambiguë ou contradictoire.
 - **Une branche `us/<id>-<sujet>` et une Pull Request par story** (ex. `us/0.1-init`), commits au format Conventional Commits, tests écrits avec le code. La PR dit : ce qui a changé, comment le vérifier pas à pas, ce qui reste en suspens.
-- **C'est Faustine qui fusionne.** Quand une action exige ses droits (réglage du dépôt, connexion Vercel…), donne-lui **une seule commande prête à copier**, pas une procédure clic par clic.
+- **C'est Faustine qui fusionne.** Quand une action exige ses droits (réglage du dépôt, jeton…), donne-lui **une seule commande prête à copier**, pas une procédure clic par clic.
 - **Chaque décision prise en route** est reportée dans `docs/SPECS.md` **dans la même PR** et notée dans `docs/DECISIONS.md` (date, décision, raison).
 
 ## Définition de « terminé »

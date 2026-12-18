@@ -40,7 +40,7 @@ test("le site reste sombre, même si le téléphone est en mode clair", async ({
 		await page.goto(path);
 		await expect(page.locator("body")).toHaveCSS(
 			"background-color",
-			"rgb(11, 11, 15)",
+			"rgb(26, 26, 26)",
 		);
 		await expect(page.locator("body")).toHaveCSS("color", "rgb(255, 255, 255)");
 	}

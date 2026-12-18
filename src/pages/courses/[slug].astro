@@ -26,6 +26,7 @@ import {
 } from "../../lib/race-page";
 import { baremeConfig, eventFiles, events, races } from "../../lib/races-data";
 import type { Race } from "../../lib/schemas";
+import { wodPresetPath } from "../../lib/wod-page";
 
 export function getStaticPaths() {
 	return races.map((race) => ({
@@ -79,7 +80,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	<!-- 2. Pour qui ? et déroulé -->
 	<section aria-labelledby="pour-qui">
-		<h2 id="pour-qui">Pour qui ?</h2>
+		<h2 id="pour-qui" class="section-title">Pour qui ?</h2>
 		<p class="lead">{race.pourQui}</p>
 
 		<h3>Le déroulé</h3>
@@ -99,7 +100,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	<!-- 3. Les 4 catégories notées -->
 	<section aria-labelledby="difficulte">
-		<h2 id="difficulte">Difficulté</h2>
+		<h2 id="difficulte" class="section-title alt">Difficulté</h2>
 		<ul class="notes">
 			{
 				CATEGORIES.map((category) => {
@@ -123,12 +124,12 @@ const toCheck = needsCheck(eventFiles, race.slug);
 				</details>
 			</li>
 		</ul>
-		<p><a href={withBase(base, "/methode/")}>Comment on note</a></p>
+		<p><a class="arrow-link" href={withBase(base, "/methode/")}>Comment on note</a></p>
 	</section>
 
 	<!-- 4. Prochaines dates -->
 	<section aria-labelledby="dates" class="dates">
-		<h2 id="dates">Prochaines dates</h2>
+		<h2 id="dates" class="section-title">Prochaines dates</h2>
 		<ul class="events" data-max="3">
 			{
 				upcoming.map((event, index) => (
@@ -166,7 +167,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	<!-- 5. Site officiel et sources -->
 	<section aria-labelledby="sources">
-		<h2 id="sources">Site officiel et sources</h2>
+		<h2 id="sources" class="section-title alt">Site officiel et sources</h2>
 		<ul class="links">
 			<li><a href={race.siteOfficiel} target="_blank" rel="noopener">Site officiel : {siteName(race.siteOfficiel)}</a></li>
 			{
@@ -193,12 +194,14 @@ const toCheck = needsCheck(eventFiles, race.slug);
 		}
 	</section>
 
-	<!-- 6 et 7. Liens vers le générateur (Lot 3) et le quiz (Lot 2) -->
+	<!-- 6 et 7. Lien vers le générateur pré-réglé, puis le quiz -->
 	<section aria-labelledby="ensuite" class="next">
-		<h2 id="ensuite">Et ensuite ?</h2>
-		<p>Essayer un WOD inspiré de cette course : bientôt disponible, avec le générateur de séances.</p>
+		<h2 id="ensuite" class="section-title">Et ensuite ?</h2>
 		<p>
-			<a class="quiz-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? Fais le quiz</a>
+			<a class="arrow-link" href={withBase(base, wodPresetPath(race.slug))}>Essayer un WOD inspiré de cette course</a>
+		</p>
+		<p>
+			<a class="arrow-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? <strong>Fais le quiz</strong></a>
 		</p>
 	</section>
 </BaseLayout>
@@ -260,6 +263,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	.global-label {
 		display: block;
+		margin-top: var(--space-2);
 		font-family: var(--font-text);
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -296,11 +300,6 @@ const toCheck = needsCheck(eventFiles, race.slug);
 	section {
 		padding-block: var(--space-4);
 		border-bottom: 1px solid var(--color-line);
-	}
-
-	h2 {
-		font-size: clamp(2rem, 5vw, 2.75rem);
-		letter-spacing: -0.03em;
 	}
 
 	h3 {
@@ -380,11 +379,12 @@ const toCheck = needsCheck(eventFiles, race.slug);
 		border-bottom: 0;
 	}
 
-	.quiz-link {
-		display: inline-flex;
-		align-items: center;
+	/* inline-block : inline-flex avale l'espace avant « Fais le quiz ». */
+	.next a {
+		display: inline-block;
 		min-height: var(--tap-min);
 		min-width: var(--tap-min);
+		padding-block: max(0px, calc((var(--tap-min) - 1lh) / 2));
 	}
 
 	.events {
