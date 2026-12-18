@@ -43,6 +43,7 @@ export function sitePaths(races: Pick<Race, "slug">[]): string[] {
 		"/",
 		"/courses/",
 		...races.map((race) => `/courses/${race.slug}/`),
+		"/comparer/",
 		"/quiz/",
 		"/wod/",
 		"/methode/",

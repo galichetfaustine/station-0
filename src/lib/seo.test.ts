@@ -56,7 +56,7 @@ describe("canonicalUrl", () => {
 describe("plan du site", () => {
 	const paths = sitePaths(races);
 
-	it("liste l'accueil, le catalogue, les 11 fiches, le quiz, le WOD et la méthode", () => {
+	it("liste l'accueil, le catalogue, les 11 fiches, le duel, le quiz, le WOD et la méthode", () => {
 		expect(paths).toHaveLength(5 + races.length);
 		expect(paths).toContain("/");
 		for (const race of races) expect(paths).toContain(`/courses/${race.slug}/`);

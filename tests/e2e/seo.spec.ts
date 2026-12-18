@@ -60,7 +60,7 @@ test("le plan du site ne liste que des pages qui existent", async ({
 
 	const xml = await (await request.get("sitemap.xml")).text();
 	const urls = [...xml.matchAll(/<loc>(.+?)<\/loc>/g)].map((match) => match[1]);
-	expect(urls.length).toBe(16);
+	expect(urls.length).toBe(17);
 	for (const url of urls) {
 		const path = (url ?? "").replace(`${MAIN}/`, "");
 		expect((await request.get(path)).status(), path).toBe(200);
