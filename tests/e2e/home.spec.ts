@@ -106,7 +106,7 @@ test("le titre, le texte, le bouton et le lien quiz restent entiers", async ({
 		expect(report.scroll).toBeLessThanOrEqual(1);
 		expect(report.copyRight).not.toBeNull();
 		expect(report.copyRight ?? 0).toBeLessThanOrEqual(report.viewWidth - 24);
-		// Le texte est à gauche : les athlètes de la photo sont à droite.
+		// Le texte est à gauche : le matériel de la photo est à droite.
 		expect(report.copyLeft ?? 999).toBeLessThan(report.viewWidth / 2);
 	}
 });
