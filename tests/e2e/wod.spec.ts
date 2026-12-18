@@ -1,139 +1,162 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 const shared =
 	"wod/?graine=abcdef0123456789&course=hyrox-open&cap=20&format=forTime";
 
-test("un clic génère une séance, et le même lien la redonne", async ({
+const reel = (page: Page, key: string) => page.locator(`[data-reel=${key}]`);
+const relaunch = (page: Page) =>
+	page.getByRole("button", { name: "Relancer la machine" });
+
+/** Ouvre une case de la machine et garde une valeur. */
+async function keep(page: Page, label: string, value: string) {
+	await page.locator(".face", { hasText: label }).click();
+	await page.locator(".chip", { hasText: value }).first().click();
+}
+
+test("la machine tire une séance, et le même lien la redonne", async ({
 	page,
 }) => {
 	await page.goto("wod/");
-	const generate = page.getByRole("button", { name: "Générer" });
-	await expect(generate).toBeEnabled();
+	const pull = page.getByRole("button", { name: "Tirer ma séance" });
+	await expect(pull).toBeEnabled();
 	await expect(page.locator("main .button")).toHaveCount(1);
-	await expect(page.getByRole("heading", { name: "Séance" })).toHaveCount(0);
+	await expect(page.locator("#seance")).toHaveCount(0);
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-	await generate.focus();
+	await pull.focus();
 	await page.keyboard.press("Enter");
+	const heading = page.getByRole("heading", { name: "Ta séance" });
+	await expect(heading).toBeFocused();
 	await expect(page).toHaveURL(/graine=[a-z0-9]{16}/);
-	// Sans verrou, quelques graines ne donnent aucune séance : on relance.
-	const session = page.getByRole("heading", { name: "Séance" });
-	for (
-		let attempt = 0;
-		attempt < 5 && !(await session.isVisible());
-		attempt++
-	) {
-		await page.getByRole("button", { name: "Relancer" }).click();
-	}
-	await expect(session).toBeVisible();
-	await expect(page.locator("#seance .name").first()).toBeVisible();
-	await expect(page.getByLabel("Lien de la séance")).toHaveValue(/graine=/);
 
 	const names = await page.locator("#seance .name").allTextContents();
 	expect(names.length).toBeGreaterThanOrEqual(3);
 	const link = page.url();
 
 	await page.reload();
-	await expect(page.getByRole("button", { name: "Relancer" })).toBeEnabled();
+	await expect(relaunch(page)).toBeEnabled();
 	await expect(page.locator("#seance .name")).toHaveText(names);
 	expect(page.url()).toBe(link);
+	await expect(page.locator("main .button")).toHaveCount(1);
 
-	const results = await new AxeBuilder({ page }).analyze();
-	expect(results.violations).toEqual([]);
+	// Les cartes arrivent avec une petite animation : on la laisse finir.
+	await page.waitForTimeout(1200);
+	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("Relancer garde les verrous et change seulement la graine", async ({
-	page,
-}) => {
+test("une case gardée ne bouge plus, le reste change", async ({ page }) => {
 	await page.goto("wod/");
-	await page.getByLabel("Course").selectOption("mix");
-	await page.getByLabel("Matériel").selectOption("aucun");
-	await page.getByLabel("Format").selectOption("forTime");
-	await page.getByRole("button", { name: "Générer" }).click();
-	await expect(page.getByRole("heading", { name: "Séance" })).toBeVisible();
-	await page.getByLabel("Durée").selectOption("15");
-	await page.getByLabel("Format").selectOption("amrap");
-	await page.getByLabel("Niveau").selectOption("intermediaire");
-	await page.getByRole("button", { name: "Relancer" }).click();
-
-	await expect(page).toHaveURL(/cap=15/);
-	await expect(page).toHaveURL(/course=mix/);
-	await expect(page).toHaveURL(/materiel=aucun/);
-	await expect(page).toHaveURL(/format=amrap/);
-	await expect(page).toHaveURL(/niveau=intermediaire/);
-	await expect(page.locator("#seance")).toContainText("15 min");
+	await page.getByText("Intermédiaire").click();
+	await keep(page, "Course", "Mix");
+	await keep(page, "Matériel", "Sans matériel");
+	await keep(page, "Format", "AMRAP");
+	await page.getByRole("button", { name: "Tirer ma séance" }).click();
 	await expect(page.locator("#seance")).toContainText("Mix");
 	await expect(page.locator("#seance")).toContainText("AMRAP");
 	await expect(page.locator("#seance")).toContainText("Intermédiaire");
-	const firstSeed = new URL(page.url()).searchParams.get("graine");
-
-	await page.getByRole("button", { name: "Relancer" }).click();
-	const secondSeed = new URL(page.url()).searchParams.get("graine");
-	expect(secondSeed).not.toBe(firstSeed);
-	expect(secondSeed).toMatch(/^[a-z0-9]{16}$/);
-	await expect(page).toHaveURL(/cap=15/);
-	await expect(page).toHaveURL(/course=mix/);
-	await expect(page).toHaveURL(/format=amrap/);
-	await expect(page).toHaveURL(/niveau=intermediaire/);
-	await expect(page.locator("main .button")).toHaveCount(1);
-
-	await page.getByLabel("Durée").selectOption({ label: "Au hasard" });
-	await page.getByRole("button", { name: "Relancer" }).click();
+	for (const part of [
+		/course=mix/,
+		/materiel=aucun/,
+		/format=amrap/,
+		/niveau=intermediaire/,
+	]) {
+		await expect(page).toHaveURL(part);
+	}
 	await expect(page).not.toHaveURL(/cap=/);
-	await expect(page).toHaveURL(/format=amrap/);
+
+	// Garder la durée tirée, libérer le format.
+	await page.getByRole("button", { name: "Garder : Durée" }).click();
+	await expect(reel(page, "cap")).toContainText("Gardé");
+	await page.getByRole("button", { name: "Gardé : Format" }).click();
+	const before = new URL(page.url()).searchParams.get("graine");
+	await relaunch(page).click();
+	await expect(page).toHaveURL(/cap=(15|20)/);
+	await expect(page).not.toHaveURL(/format=/);
+	await expect(page).toHaveURL(/course=mix/);
+	expect(new URL(page.url()).searchParams.get("graine")).not.toBe(before);
 });
 
-test("?course=slug verrouille la course, un slug inconnu non", async ({
-	page,
-}) => {
+test("?course=slug garde la course, un slug inconnu non", async ({ page }) => {
 	await page.goto("wod/?course=hyrox-open");
-	await expect(page.getByLabel("Course")).toHaveValue("hyrox-open");
-	await expect(page.getByRole("heading", { name: "Séance" })).toHaveCount(0);
-	await page.getByLabel("Format").selectOption("forTime");
-	await page.getByRole("button", { name: "Générer" }).click();
-	await expect(page).toHaveURL(/course=hyrox-open/);
-	await expect(page).toHaveURL(/graine=/);
+	await expect(reel(page, "course")).toContainText("HYROX Open solo");
+	await expect(reel(page, "course")).toContainText("Gardé");
+	await expect(page.locator("#seance")).toHaveCount(0);
+	await page.getByRole("button", { name: "Tirer ma séance" }).click();
 	await expect(page.locator("#seance")).toContainText("HYROX Open solo");
+	await expect(page).toHaveURL(/course=hyrox-open/);
 	await expect(page).not.toHaveURL(/niveau=/);
 
-	await page.goto("wod/?course=mix");
-	await expect(page.getByLabel("Course")).toHaveValue("mix");
-
 	await page.goto("wod/?course=inconnue");
-	await expect(page.getByLabel("Course")).toHaveValue("");
+	await expect(reel(page, "course")).toContainText("Surprise");
 });
 
-test("le lien partagé redonne les mêmes exercices et les mêmes verrous", async ({
+test("le lien partagé redonne les mêmes exercices et les mêmes réglages", async ({
 	page,
 }) => {
 	await page.goto(shared);
-	await expect(page.getByRole("button", { name: "Relancer" })).toBeEnabled();
-	await expect(page.getByLabel("Course")).toHaveValue("hyrox-open");
-	await expect(page.getByLabel("Durée")).toHaveValue("20");
-	await expect(page.getByLabel("Format")).toHaveValue("forTime");
-	await expect(page.locator("#seance")).toContainText("For Time");
-	await expect(page.locator("#seance")).toContainText("20 min");
-	await expect(page.locator("#seance")).toContainText("HYROX Open solo");
+	await expect(relaunch(page)).toBeEnabled();
+	await expect(reel(page, "course")).toContainText("HYROX Open solo");
+	await expect(reel(page, "cap")).toContainText("20 min");
+	await expect(reel(page, "format")).toContainText("For Time");
 	await expect(page.locator("#seance")).toContainText(
 		"Échauffement proposé : 5 min",
 	);
 	const names = await page.locator("#seance .name").allTextContents();
 	expect(names.length).toBeGreaterThanOrEqual(3);
-
 	await page.reload();
 	await expect(page.locator("#seance .name")).toHaveText(names);
 });
 
-test("les zones tactiles font au moins 44 px", async ({ page }) => {
+test("« Défie un ami » copie le message et le lien", async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(navigator, "share", { value: undefined });
+		Object.defineProperty(navigator, "clipboard", {
+			value: {
+				writeText: async (text: string) => {
+					document.documentElement.dataset.copied = text;
+				},
+			},
+		});
+	});
+	await page.goto(shared);
+	await page.getByRole("button", { name: "Défie un ami" }).click();
+	await expect(page.getByText("Défi copié.")).toBeVisible();
+	const copied = await page.locator("html").getAttribute("data-copied");
+	expect(copied).toContain("For Time de 20 min");
+	expect(copied).toContain("graine=abcdef0123456789");
+});
+
+test("la fin de séance est fêtée, avec les tours comptés", async ({ page }) => {
+	await page.clock.install({ time: new Date("2026-11-20T10:00:00Z") });
+	await page.goto(shared);
+	await page.getByRole("button", { name: "Lancer", exact: true }).click();
+	await page.getByRole("button", { name: "Compter un tour" }).click();
+	await page.getByRole("button", { name: "Compter un tour" }).click();
+	await expect(page.getByText("Bravo, c'est fait !")).toHaveCount(0);
+	await page.clock.fastForward(21 * 60_000);
+	await expect(page.getByText("Bravo, c'est fait !")).toBeVisible();
+	await expect(page.locator(".bravo")).toContainText("2 tours au compteur");
+	await page.getByRole("button", { name: "Recommencer" }).click();
+	await expect(page.getByText("Bravo, c'est fait !")).toHaveCount(0);
+});
+
+test("sans animation, la séance arrive tout de suite", async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: "reduce" });
 	await page.goto("wod/");
-	await expect(page.getByRole("button", { name: "Générer" })).toBeEnabled();
-	const button = await page
-		.getByRole("button", { name: "Générer" })
-		.boundingBox();
-	expect(button?.height).toBeGreaterThanOrEqual(44);
-	expect(button?.width).toBeGreaterThanOrEqual(44);
-	for (const select of await page.getByRole("combobox").all()) {
-		const box = await select.boundingBox();
+	await page.getByRole("button", { name: "Tirer ma séance" }).click();
+	await expect(page.locator("#seance")).toBeVisible({ timeout: 700 });
+});
+
+test("les zones tactiles font au moins 44 px", async ({ page }) => {
+	await page.goto(shared);
+	await expect(relaunch(page)).toBeEnabled();
+	await page.locator(".face", { hasText: "Format" }).click();
+	for (const target of await page
+		.locator(".machine button, .level, .chip, #seance summary, .share button")
+		.all()) {
+		const box = await target.boundingBox();
 		expect(box?.height).toBeGreaterThanOrEqual(44);
+		expect(box?.width).toBeGreaterThanOrEqual(44);
 	}
 });
