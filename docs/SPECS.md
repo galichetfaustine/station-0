@@ -391,7 +391,7 @@ Le minuteur est sur la page de la séance. Il dure `sessionSeconds`, la durée d
 
 ## 9. Direction artistique
 
-La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos en noir et blanc où seules les tenues sont en couleur, corail et cobalt qui se répondent. Ces couleurs sont des variables CSS (`src/styles/tokens.css`), seule source de vérité du style.
+La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos en noir et blanc où seul le matériel est en couleur, corail et cobalt qui se répondent. Ces couleurs sont des variables CSS (`src/styles/tokens.css`), seule source de vérité du style.
 
 | Couleur | Code | Rôle dans Station 0 |
 | --- | --- | --- |
@@ -405,8 +405,8 @@ La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos
 - « Station 0 » domine l'en-tête : grand, très gras, le « 0 » en corail. Le menu reste petit et fin à côté (dessous sur téléphone). La page en cours est soulignée, et signalée aux lecteurs d'écran.
 - Titres en Plus Jakarta Sans, en minuscules, lettres serrées (D8). Les titres de section alternent cobalt clair et corail, suivis d'un trait qui s'efface.
 - Gros chiffres comme élément graphique : notes /5, distances, minuteur.
-- Accueil : photo plein cadre de course hybride (sled push), noir et blanc avec tenues corail et cobalt ; texte en bas à gauche. L'image est décorative et générée pour le site, sans marque ni visage : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
 - Boutons peu arrondis (6 px), jamais en pilule. Liens secondaires isolés : sans soulignement, avec une flèche corail ; soulignés au survol.
+- Accueil : photo plein cadre d'un sled et de kettlebells dans une salle vide, noir et blanc avec seulement le matériel en corail et cobalt ; texte en bas à gauche. Pas de personne sur la photo. L'image est décorative et générée pour le site, sans marque : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
 - Le site entier reste sombre, même si le téléphone est en mode clair. Catalogue et fiches gardent des listes en lignes. Beaucoup d'air, une seule action pleine (cobalt) par écran.
 - Jauges de difficulté en segments (5 pastilles), lisibles en un coup d'œil.
 
