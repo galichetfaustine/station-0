@@ -184,7 +184,8 @@ function play(cue: TimerCue) {
 
 async function holdScreen(): Promise<void> {
 	const locks = navigator.wakeLock;
-	if (!locks) return;
+	// Une seule demande à la fois : une demande oubliée garderait l'écran allumé après la séance.
+	if (!locks || (sentinel && !sentinel.released)) return;
 	try {
 		sentinel = await locks.request("screen");
 	} catch {

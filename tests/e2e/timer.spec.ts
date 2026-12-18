@@ -65,3 +65,47 @@ test("les boutons du minuteur font au moins 44 px", async ({ page }) => {
 		expect(box?.width).toBeGreaterThanOrEqual(44);
 	}
 });
+
+test("l'écran reste allumé pendant la séance, puis peut se rendormir", async ({
+	page,
+}) => {
+	// Faux Wake Lock : compte les demandes encore tenues.
+	await page.addInitScript(() => {
+		const held = { count: 0 };
+		Object.assign(window, { heldLocks: held });
+		Object.defineProperty(navigator, "wakeLock", {
+			value: {
+				request: async () => {
+					held.count += 1;
+					const sentinel = {
+						released: false,
+						release: async () => {
+							if (sentinel.released) return;
+							sentinel.released = true;
+							held.count -= 1;
+						},
+					};
+					return sentinel;
+				},
+			},
+		});
+	});
+	const heldLocks = () =>
+		page.evaluate(
+			() =>
+				(window as unknown as { heldLocks: { count: number } }).heldLocks.count,
+		);
+	await page.clock.install({ time: new Date("2026-11-20T10:00:00Z") });
+	await page.goto(forTime);
+	expect(await heldLocks()).toBe(0);
+	await page.getByRole("button", { name: "Lancer", exact: true }).click();
+	await expect.poll(heldLocks).toBe(1);
+	await page.getByRole("button", { name: "Pause" }).click();
+	await page.getByRole("button", { name: "Reprendre" }).click();
+	await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
+	expect(await heldLocks()).toBe(1);
+
+	await page.clock.fastForward(21 * 60_000);
+	await expect(page.locator(".status")).toHaveText("Terminé");
+	await expect.poll(heldLocks).toBe(0);
+});
