@@ -81,6 +81,7 @@ Chaque décision prise en route est notée ici (date, décision, raison) et repo
 | 2026-12-18 | **Nouvelle direction artistique** : charbon `#1A1A1A`, corail `#EF8A6E`, cobalt `#4552CE`, cobalt clair `#7F8CF7`. Titres en Plus Jakarta Sans (D8 modifiée), boutons cobalt peu arrondis, titres de section suivis d'un trait qui s'efface, « Station 0 » nettement plus fort que le menu. L'action unique par écran passe de l'orange au cobalt ; le temps du minuteur est en corail. | Maquette et retours de Faustine. Le cobalt brut en texte sur le charbon ne passe pas le contraste, d'où le cobalt clair. SPECS §9. |
 | 2026-12-18 | **Photo d'accueil** : image générée, sans personne (un sled chargé et des kettlebells dans une salle vide, noir et blanc, matériel corail et cobalt), sans marque. | L'ancienne photo montrait de la course sur route et une marque de chaussures. Faustine veut une image liée aux courses hybrides, sans personne. |
 | 2026-12-18 | **Section « Le concept »** sur l'accueil (US1.8) : « la station d'avant la première », l'idée du nom (D1), avec un tracé 0, 1, 2, 3 et les trois parcours du §2. | Demande de Faustine. Les liens restent du texte : une seule action pleine par écran. |
+| 2026-12-18 | **Retour de l'hébergement sur GitHub Pages** : `https://galichetfaustine.github.io/station-0/`. `deploy.yml` rétabli. ADR 0004 ; D3 modifiée, remplace la décision du 2026-11-20. | Faustine n'a plus accès au compte Vercel. GitHub Pages était resté actif et ne demande aucun compte de plus. |
 
 ## Points ouverts
 
