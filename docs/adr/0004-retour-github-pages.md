@@ -1,0 +1,28 @@
+# ADR 0004 — Retour sur GitHub Pages
+
+- **Date** : 18/12/2026
+- **Statut** : accepté (décision D3, modifiée)
+- **Remplace** : l'ADR 0003
+
+## Contexte
+
+Faustine n'a plus accès au compte Vercel relié au dépôt. Elle ne peut ni ouvrir les aperçus des Pull Requests, ni changer un réglage. GitHub Pages était resté actif sur le dépôt, avec la version d'octobre.
+
+## Options
+
+| Option | Pour | Contre |
+| --- | --- | --- |
+| **GitHub Pages** | Gratuit ; aucun compte en plus ; déjà actif ; visible sans connexion | Site servi dans `/station-0` ; pas d'aperçu par Pull Request |
+| Nouveau compte Vercel ou Cloudflare | Aperçu par Pull Request, site à la racine | Encore un compte à gérer, et un import à refaire |
+
+## Décision
+
+**GitHub Pages**, publié par `.github/workflows/deploy.yml` à chaque push sur `main`. Adresse : `https://galichetfaustine.github.io/station-0/`.
+
+## Conséquences
+
+- `deploy.yml` passe `SITE_URL` et `SITE_BASE` au build, d'après le réglage GitHub Pages. En local et dans les tests, le site reste à la racine (`http://localhost:4321/`).
+- Tous les liens internes passent par `withBase()`.
+- Les aperçus se regardent en local (`npm run dev`).
+- L'ancien site `station-0.vercel.app` reste en ligne et se met encore à jour tant que l'application Vercel est reliée au dépôt. La détacher se fait dans les réglages GitHub de Faustine, sans compte Vercel.
+- L'hébergeur à citer dans les mentions légales (US4.4) est GitHub.

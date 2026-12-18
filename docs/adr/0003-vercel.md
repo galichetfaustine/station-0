@@ -1,7 +1,7 @@
 # ADR 0003 — Hébergement sur Vercel
 
 - **Date** : 20/11/2026
-- **Statut** : accepté (décision D3, modifiée)
+- **Statut** : remplacé par l'ADR 0004 le 18/12/2026
 - **Remplace** : la partie hébergement de l'ADR 0002
 
 ## Contexte

@@ -44,7 +44,7 @@ Neuf choix restent ouverts. Pour chacun, je recommande une option et tu passes l
 | --- | --- | --- | --- | --- |
 | D1 | Nom du site | **Station 0 : la station d'avant la première, le point de départ de toute course hybride**. | Un autre nom ; seul le logo et les métadonnées changent. | Modifié |
 | D2 | Framework des parties interactives (quiz, WOD, minuteur) | **Svelte 5** : environ 10 fois moins de JavaScript envoyé que React sur un petit site, syntaxe proche du HTML, plus facile à relire pour toi. | **React 19** : plus de ressources en ligne et compétence très demandée en alternance, mais un runtime d'environ 45 Ko à charger. | Validé |
-| D3 | Hébergement | **Vercel** (plan gratuit) pour le site statique, servi à la racine. **GitHub Actions** garde la CI et la collecte des dates. | **Cloudflare** (qui possède Astro depuis janvier 2026) : réseau plus rapide, mais un compte et un outil de plus. | Modifié (2026-11-20) : GitHub Pages remplacé par Vercel |
+| D3 | Hébergement | **GitHub Pages** (gratuit), servi dans `/station-0`. **GitHub Actions** fait la CI, le déploiement et la collecte des dates. | **Vercel** ou **Cloudflare** : aperçu par Pull Request, mais un compte de plus. | Modifié (2026-12-18) : retour sur GitHub Pages, ADR 0004 |
 | D4 | Mise à jour des dates | **Pull Request du robot, fusionnée automatiquement** quand la CI est verte ; un ticket est ouvert en cas d'anomalie. | Pull Request relue à la main : plus sûr, mais demande ton intervention à chaque changement. | Modifié (2026-12-18) : `main` reste protégée, même pour le robot |
 | D5 | Spartan Sprint (course à obstacles 5 km) | **Ne pas l'inclure en V1** : ce n'est pas une course fitness hybride et ça brouille les recommandations du quiz. | L'ajouter comme 11e course « cousine », marquée à part. | Modifié : incluse comme 11e course « cousine » |
 | D6 | Mode du générateur de WOD | **Tout aléatoire en 1 clic**, avec des verrous optionnels (course, niveau, matériel, format). Le time cap (15 ou 20 min) est la seule contrainte toujours respectée. | Formulaire obligatoire avant de générer. | Validé |
@@ -195,7 +195,7 @@ Détail, citations des conditions d'utilisation et exemples de données dans `do
 - Une saisie manuelle est toujours prioritaire sur une donnée collectée (pour corriger une erreur sans toucher au code) : **elle remplace les dates collectées de la même course dans la même ville** (comparaison sans accents ni casse, en ignorant une précision entre parenthèses) ; une ville nouvelle s'ajoute.
 - Chaque passage enregistre sa date de vérification, affichée sur la fiche. Cette écriture quotidienne garde aussi le dépôt actif : GitHub désactive les tâches planifiées d'un dépôt public après 60 jours sans activité.
 - Côté navigateur, un petit script masque une date déjà passée, au cas où la dernière reconstruction aurait échoué.
-- **Publication par le robot (D4)** : le robot ne contourne pas la protection de `main`. Quand les données sont validées (données, tests, build), il pousse la branche `robot/dates`, ouvre une Pull Request ou met à jour celle déjà ouverte, et active la fusion automatique : elle se fusionne quand la CI est verte, puis Vercel reconstruit le site. Cette branche lui est réservée et il la réécrit à chaque passage. Il utilise le secret `COLLECTE_TOKEN`, un jeton limité à ce dépôt (Contents et Pull requests en écriture) ; s'il manque ou a expiré, la collecte échoue avec un message qui dit quoi faire.
+- **Publication par le robot (D4)** : le robot ne contourne pas la protection de `main`. Quand les données sont validées (données, tests, build), il pousse la branche `robot/dates`, ouvre une Pull Request ou met à jour celle déjà ouverte, et active la fusion automatique : elle se fusionne quand la CI est verte, puis le site est publié. Cette branche lui est réservée et il la réécrit à chaque passage. Il utilise le secret `COLLECTE_TOKEN`, un jeton limité à ce dépôt (Contents et Pull requests en écriture) ; s'il manque ou a expiré, la collecte échoue avec un message qui dit quoi faire.
 - **Rappel mensuel** : un ticket GitHub est ouvert automatiquement chaque mois pour revoir les dates saisies à la main (9 courses sur 11).
 - **Mise en œuvre (US1.5)** : `collect-dates.yml` tourne chaque nuit à 2 h 17 UTC ; collecteurs `scripts/collect/athx.ts` (1 requête : la liste JSON de `/events`) et `scripts/collect/deadly-dozen.ts` (1 requête par pays de la zone, espacées de 3 s ; seuls les événements nommés « Deadly Dozen <ville> », c'est-à-dire les Track Races, sont retenus). Les villes sont écrites en français (« Londres », « Cologne »). Une source en anomalie garde ses dates avec le marqueur `aVerifier` (fiche : « Dates à vérifier ») et un ticket `collecte` est ouvert ou complété. Le rappel mensuel (`rappel-dates.yml`) ouvre un ticket `rappel` le 1er du mois.
 
@@ -391,7 +391,7 @@ Le minuteur est sur la page de la séance. Il dure `sessionSeconds`, la durée d
 
 ## 9. Direction artistique
 
-La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos en noir et blanc où seules les tenues sont en couleur, corail et cobalt qui se répondent. Ces couleurs sont des variables CSS (`src/styles/tokens.css`), seule source de vérité du style.
+La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos en noir et blanc où seul le matériel est en couleur, corail et cobalt qui se répondent. Ces couleurs sont des variables CSS (`src/styles/tokens.css`), seule source de vérité du style.
 
 | Couleur | Code | Rôle dans Station 0 |
 | --- | --- | --- |
@@ -405,8 +405,8 @@ La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos
 - « Station 0 » domine l'en-tête : grand, très gras, le « 0 » en corail. Le menu reste petit et fin à côté (dessous sur téléphone). La page en cours est soulignée, et signalée aux lecteurs d'écran.
 - Titres en Plus Jakarta Sans, en minuscules, lettres serrées (D8). Les titres de section alternent cobalt clair et corail, suivis d'un trait qui s'efface.
 - Gros chiffres comme élément graphique : notes /5, distances, minuteur.
-- Accueil : photo plein cadre de course hybride (sled push), noir et blanc avec tenues corail et cobalt ; texte en bas à gauche. L'image est décorative et générée pour le site, sans marque ni visage : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
 - Boutons peu arrondis (6 px), jamais en pilule. Liens secondaires isolés : sans soulignement, avec une flèche corail ; soulignés au survol.
+- Accueil : photo plein cadre d'un sled et de kettlebells dans une salle vide, noir et blanc avec seulement le matériel en corail et cobalt ; texte en bas à gauche. Pas de personne sur la photo. L'image est décorative et générée pour le site, sans marque : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
 - Le site entier reste sombre, même si le téléphone est en mode clair. Catalogue et fiches gardent des listes en lignes. Beaucoup d'air, une seule action pleine (cobalt) par écran.
 - Jauges de difficulté en segments (5 pastilles), lisibles en un coup d'œil.
 
@@ -434,7 +434,7 @@ Le site est statique : des pages HTML générées à l'avance, avec du JavaScrip
 | Runtime | **Node.js 26** (LTS le 28/10/2026, fin de vie avril 2029), fixé dans `.nvmrc` et `engines` | Astro 7 exige Node 22.23 minimum ; on vise la LTS avec la fin de vie la plus lointaine. |
 | Tests | **Vitest** (logique), **Playwright** (parcours), **axe-core** (accessibilité) | Les règles du quiz et du générateur sont du code pur, faciles à tester. |
 | Qualité | **Biome** (lint et formatage en un outil, hors fichiers Markdown) | Un seul outil au lieu de deux ; activement maintenu (vérifié au Lot 0). |
-| Hébergement et automatisation | **Vercel** pour l'hébergement, **GitHub Actions** pour la CI et la collecte (D3) | Site statique à la racine. Un push sur `main` reconstruit le site. La collecte de nuit reste sur GitHub Actions. |
+| Hébergement et automatisation | **GitHub Pages** pour l'hébergement, **GitHub Actions** pour la CI, le déploiement et la collecte (D3) | Un seul compte. Un push sur `main` publie le site. |
 | Mises à jour | **Dependabot** | Propose chaque semaine les mises à jour de dépendances, testées par la CI. |
 
 ### Architecture du dépôt
@@ -481,7 +481,7 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
   - La version de Node est fixée dans le dépôt.
 - **US0.2 Intégration continue.** À chaque Pull Request : lint, types, tests, build, audit des dépendances.
   - Une Pull Request rouge ne peut pas être fusionnée.
-- **US0.3 Déploiement.** Chaque fusion sur `main` met le site en ligne (Vercel reconstruit à partir du push).
+- **US0.3 Déploiement.** Chaque fusion sur `main` met le site en ligne (GitHub Pages, `deploy.yml`).
   - Le site est accessible publiquement moins de 5 min après la fusion.
 - **US0.4 DA et gabarit.** Variables de couleur et de typo, thème sombre et clair, en-tête avec Courses, Quiz, WOD.
   - Le test de contraste passe sur toutes les combinaisons utilisées.
@@ -506,7 +506,7 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
   - Une date passée n'apparaît jamais, même si la dernière reconstruction a échoué.
 - **US1.5** En tant que mainteneuse, je veux que les dates se mettent à jour seules afin de ne pas tout ressaisir.
   - Un collecteur par source automatisable, testé sur des pages enregistrées (aucun appel réseau dans les tests).
-  - Le workflow de nuit collecte, valide, applique le garde-fou et ouvre une Pull Request fusionnée automatiquement ; Vercel reconstruit le site.
+  - Le workflow de nuit collecte, valide, applique le garde-fou et ouvre une Pull Request fusionnée automatiquement ; le site est reconstruit.
   - Une source en panne ouvre un ticket GitHub et laisse les anciennes dates en place.
 - **US1.6** En tant que mainteneuse, je veux corriger une date à la main afin de ne pas dépendre du collecteur.
   - Une entrée de `events-manual/` remplace la donnée collectée au prochain build.

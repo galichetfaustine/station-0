@@ -1,7 +1,7 @@
 # Collecte de nuit des dates (US1.5, §6) : ATHX et Deadly Dozen.
 # Collecte, valide, applique le garde-fou, ouvre un ticket en cas d'anomalie, puis propose les dates
 # dans une Pull Request qui se fusionne toute seule quand la CI est verte (décision D4).
-# main reste protégée, même pour le robot. La fusion est un push sur main : Vercel reconstruit alors le site.
+# main reste protégée, même pour le robot. La fusion est un push sur main : deploy.yml publie alors le site.
 #
 # Deux réglages du dépôt sont nécessaires :
 # - le secret COLLECTE_TOKEN : un jeton à portée fine limité à ce dépôt (Contents et Pull requests en écriture).

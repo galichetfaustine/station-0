@@ -2,13 +2,17 @@
 import svelte from "@astrojs/svelte";
 import { defineConfig, fontProviders } from "astro/config";
 
-// Vercel sert le site à la racine. Au build, si VERCEL_PROJECT_PRODUCTION_URL
-// existe, site vaut https://<cette valeur> ; sinon http://localhost:4321.
-const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+// GitHub Pages sert le site dans /station-0 : deploy.yml donne SITE_URL et SITE_BASE au build.
+// Sans ces variables, le site est à la racine : sur Vercel s'il y est encore relié, sinon en local et dans les tests.
+const vercelHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl =
+	process.env.SITE_URL ||
+	(vercelHost ? `https://${vercelHost}` : "http://localhost:4321");
+const siteBase = process.env.SITE_BASE || "/";
 
 export default defineConfig({
-	site: productionHost ? `https://${productionHost}` : "http://localhost:4321",
-	base: "/",
+	site: siteUrl,
+	base: siteBase,
 	output: "static",
 	integrations: [svelte()],
 	// Polices (D8) téléchargées au build et servies par le site : aucun appel externe côté visiteur.
