@@ -5,14 +5,6 @@
 	"evenements": [
 		{
 			"course": "hyrox-open",
-			"date": "2026-10-29",
-			"dateFin": "2026-11-01",
-			"ville": "Nice",
-			"pays": "FR",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
 			"date": "2026-12-12",
 			"dateFin": "2026-12-20",
 			"ville": "Paris",
@@ -69,42 +61,10 @@
 		},
 		{
 			"course": "hyrox-open",
-			"date": "2026-10-28",
-			"dateFin": "2026-11-01",
-			"ville": "Hambourg",
-			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
-			"date": "2026-11-11",
-			"dateFin": "2026-11-15",
-			"ville": "Düsseldorf",
-			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
-			"date": "2026-12-10",
-			"dateFin": "2026-12-13",
-			"ville": "Francfort",
-			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
 			"date": "2027-04-08",
 			"dateFin": "2027-04-11",
 			"ville": "Cologne",
 			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
-			"date": "2026-12-04",
-			"dateFin": "2026-12-06",
-			"ville": "Milan",
-			"pays": "IT",
 			"lienInscription": "https://hyrox.com"
 		},
 		{
@@ -133,14 +93,6 @@
 		},
 		{
 			"course": "hyrox-open",
-			"date": "2026-11-11",
-			"dateFin": "2026-11-15",
-			"ville": "Barcelone",
-			"pays": "ES",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
 			"date": "2027-02-06",
 			"dateFin": "2027-02-07",
 			"ville": "Bilbao",
@@ -161,22 +113,6 @@
 			"dateFin": "2027-04-18",
 			"ville": "Malaga",
 			"pays": "ES",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
-			"date": "2026-10-27",
-			"dateFin": "2026-11-01",
-			"ville": "Birmingham",
-			"pays": "GB",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-open",
-			"date": "2026-12-02",
-			"dateFin": "2026-12-06",
-			"ville": "Londres (ExCeL)",
-			"pays": "GB",
 			"lienInscription": "https://hyrox.com"
 		},
 		{
@@ -205,14 +141,6 @@
 		},
 		{
 			"course": "hyrox-doubles",
-			"date": "2026-10-29",
-			"dateFin": "2026-11-01",
-			"ville": "Nice",
-			"pays": "FR",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
 			"date": "2026-12-12",
 			"dateFin": "2026-12-20",
 			"ville": "Paris",
@@ -269,42 +197,10 @@
 		},
 		{
 			"course": "hyrox-doubles",
-			"date": "2026-10-28",
-			"dateFin": "2026-11-01",
-			"ville": "Hambourg",
-			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
-			"date": "2026-11-11",
-			"dateFin": "2026-11-15",
-			"ville": "Düsseldorf",
-			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
-			"date": "2026-12-10",
-			"dateFin": "2026-12-13",
-			"ville": "Francfort",
-			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
 			"date": "2027-04-08",
 			"dateFin": "2027-04-11",
 			"ville": "Cologne",
 			"pays": "DE",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
-			"date": "2026-12-04",
-			"dateFin": "2026-12-06",
-			"ville": "Milan",
-			"pays": "IT",
 			"lienInscription": "https://hyrox.com"
 		},
 		{
@@ -333,14 +229,6 @@
 		},
 		{
 			"course": "hyrox-doubles",
-			"date": "2026-11-11",
-			"dateFin": "2026-11-15",
-			"ville": "Barcelone",
-			"pays": "ES",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
 			"date": "2027-02-06",
 			"dateFin": "2027-02-07",
 			"ville": "Bilbao",
@@ -361,22 +249,6 @@
 			"dateFin": "2027-04-18",
 			"ville": "Malaga",
 			"pays": "ES",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
-			"date": "2026-10-27",
-			"dateFin": "2026-11-01",
-			"ville": "Birmingham",
-			"pays": "GB",
-			"lienInscription": "https://hyrox.com"
-		},
-		{
-			"course": "hyrox-doubles",
-			"date": "2026-12-02",
-			"dateFin": "2026-12-06",
-			"ville": "Londres (ExCeL)",
-			"pays": "GB",
 			"lienInscription": "https://hyrox.com"
 		},
 		{
