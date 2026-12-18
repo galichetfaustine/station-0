@@ -89,7 +89,7 @@ Spartan Sprint porte un badge « Course à obstacles » ; un filtre « Type : hy
 3. Les 4 catégories notées de 1 à 5, chacune avec un « Pourquoi 3/5 ? » qui affiche les données du barème.
 4. Les 3 prochaines dates en France et pays proches, avec ville, pays et lien d'inscription ; mention « Dates vérifiées le … ».
 5. Lien vers le site officiel. Pour HYROX, les liens (site et inscriptions) pointent uniquement vers la page d'accueil de hyrox.com, avec la mention « Inscriptions sur hyrox.com » (art. 7.4 de leurs conditions d'utilisation).
-6. Lien « Essayer un WOD inspiré de cette course » vers `/wod/?course={slug}` (générateur pré-réglé). Ce n'est pas un second bouton orange : l'inscription l'est déjà.
+6. Lien « Essayer un WOD inspiré de cette course » vers `/wod/?course={slug}` (générateur pré-réglé). Ce n'est pas un second bouton plein : l'inscription l'est déjà.
 7. Lien « Pas sûr que ce soit pour toi ? Fais le quiz ».
 
 ### Données d'une course (un fichier JSON par course, validé par un schéma)
