@@ -139,14 +139,14 @@ function dots(note: number | null): Dot[] {
 			),
 			linear-gradient(
 				0deg,
-				color-mix(in srgb, var(--color-ink) 92%, transparent) 15%,
-				color-mix(in srgb, var(--color-ink) 60%, transparent) 50%,
-				transparent 80%
+				var(--color-ink) 41%,
+				transparent 62%
 			),
 			var(--hero);
-		/* Le matériel est à droite de la photo : on le garde au cadre sur téléphone. */
-		background-position: center, center, 78% 15%;
-		background-size: cover;
+		/* Téléphone : la photo occupe le haut, le texte se lit dessous sans cacher le matériel. */
+		background-position: center, center, 82% 0;
+		background-size: cover, cover, auto 60%;
+		background-repeat: no-repeat;
 		color: var(--color-text);
 	}
 
@@ -214,6 +214,8 @@ function dots(note: number | null): Dot[] {
 					transparent 62%
 				),
 				var(--hero);
+			background-position: center, center, 78% 60%;
+			background-size: cover;
 		}
 	}
 
