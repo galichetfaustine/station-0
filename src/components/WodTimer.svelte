@@ -19,9 +19,13 @@ import type { WodSession } from "../lib/wod";
 
 interface Props {
 	session: WodSession;
+	/** Fin de séance, avec les tours comptés. */
+	onfinish?: (rounds: number) => void;
+	/** Nouveau départ. */
+	onstart?: () => void;
 }
 
-const { session }: Props = $props();
+const { session, onfinish, onstart }: Props = $props();
 
 const plan = $derived(planFromSession(session));
 
@@ -131,7 +135,10 @@ function apply(result: { state: TimerState; view: TimerView }) {
 	}
 	const cue = result.view.cues.at(-1);
 	if (cue) play(cue);
-	if (result.view.phase === "done") void releaseScreen();
+	if (result.view.phase === "done") {
+		void releaseScreen();
+		if (previous.phase !== "done") onfinish?.(result.view.rounds);
+	}
 }
 
 function loop() {
@@ -223,6 +230,7 @@ function primary() {
 	const now = Date.now();
 	const sampled = tick(engine, now, plan);
 	if (shown.phase === "idle" || shown.phase === "done") {
+		onstart?.();
 		armAudio();
 		engine = startTimer(sampled.state, now);
 		apply(tick(engine, now, plan));

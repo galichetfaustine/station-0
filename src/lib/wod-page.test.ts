@@ -8,6 +8,7 @@ import {
 } from "./schemas.ts";
 import { generateWod, type WodSession } from "./wod.ts";
 import {
+	challengeText,
 	describeSession,
 	formatVolume,
 	locksFromSelection,
@@ -205,7 +206,7 @@ describe("describeSession", () => {
 			"15 min",
 			"HYROX Open solo",
 			"Débutant",
-			"Aucun",
+			"Sans matériel",
 			"AMRAP",
 		]);
 		expect(amrap.warmup).toContain("5 min");
@@ -218,19 +219,29 @@ describe("describeSession", () => {
 		expect(amrap.steps[1]?.volume).toBe("1 répétition");
 
 		const emom = describeSession(session("emom"), races, consignes);
-		expect(emom.steps.map((step) => step.label)).toEqual([
-			"Minute 1",
-			"Minute 2",
-		]);
+		expect(emom.steps.map((step) => step.label)).toEqual(["1", "2"]);
 		expect(emom.detail).toContain("Chaque minute");
 
 		const intervals = describeSession(session("intervalles"), races, consignes);
 		expect(intervals.detail).toContain("20 s de repos");
-		expect(intervals.steps[0]?.label).toBe("Tour 1");
+		// Chaque exercice une seule fois, même si les tours sont plus nombreux.
+		expect(intervals.steps).toHaveLength(2);
 
 		expect(
 			describeSession(session("forTime"), races, consignes).detail,
 		).toContain("le plus vite possible");
+	});
+
+	it("le défi dit le format, la durée, la course et les tours comptés", () => {
+		expect(challengeText(session("amrap"), races, 0)).toBe(
+			"Je te défie : AMRAP de 15 min, inspiré de HYROX Open solo. À toi !",
+		);
+		expect(challengeText(session("amrap"), races, 1)).toContain(
+			"J'ai fait 1 tour.",
+		);
+		expect(
+			challengeText({ ...session("amrap"), race: "mix" }, races, 4),
+		).toContain("toutes courses mélangées. J'ai fait 4 tours.");
 	});
 
 	it("nomme Mix et formate les grands volumes en français", () => {
