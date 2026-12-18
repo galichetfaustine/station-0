@@ -156,7 +156,7 @@ onMount(() => {
 	</dl>
 	<div class="links">
 		{#each SIDES as side (side)}
-			<a class="arrow-link" href={withBase(base, `/courses/${pair[side].slug}/`)}>{pair[side].nom}</a>
+			<a class="button-ghost" href={withBase(base, `/courses/${pair[side].slug}/`)}>Voir {pair[side].nom}</a>
 		{/each}
 	</div>
 </section>
@@ -373,11 +373,6 @@ onMount(() => {
 		gap: var(--space-3);
 		margin-top: var(--space-3);
 		font-weight: 700;
-	}
-
-	.links a {
-		padding-block: var(--space-2);
-		min-height: var(--tap-min);
 	}
 
 	.visually-hidden {

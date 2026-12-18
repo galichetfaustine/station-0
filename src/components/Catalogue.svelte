@@ -2,7 +2,7 @@
 // Îlot du catalogue (US1.1, US1.4) : la liste est rendue au build, les filtres s'activent avec JavaScript.
 // Au chargement, la date du jour remplace celle du build : une date passée depuis n'est jamais affichée.
 import { onMount } from "svelte";
-import { CATEGORIES, CATEGORY_LABELS, formatNote } from "../lib/bareme";
+import { formatNote } from "../lib/bareme";
 import {
 	applyFilters,
 	type CatalogueFilters,
@@ -15,7 +15,6 @@ import {
 } from "../lib/catalogue";
 import { COUNTRY_LABELS, formatEventDates, todayInParis } from "../lib/dates";
 import { withBase } from "../lib/paths";
-import Gauge from "./Gauge.svelte";
 import RacePhoto from "./RacePhoto.svelte";
 
 interface Props {
@@ -29,6 +28,7 @@ const { races, base, buildDate }: Props = $props();
 
 let filters = $state<CatalogueFilters>({ ...DEFAULT_FILTERS });
 let ready = $state(false);
+let moreOpen = $state(false);
 let today = $state(buildDate);
 const visible = $derived(applyFilters(races, filters, today));
 
@@ -38,6 +38,17 @@ const FORMAT_LABELS = {
 	relais: "Relais",
 	equipe: "Équipe",
 } as const;
+
+/** Réglages repliés qui filtrent en ce moment : le nombre est écrit sur le bouton. */
+const extraCount = $derived(
+	[
+		filters.noteMax !== null,
+		filters.type !== null,
+		filters.pays !== null,
+		filters.sansCourse,
+		filters.dans3Mois,
+	].filter(Boolean).length,
+);
 
 type Dot = "full" | "half" | "empty";
 
@@ -53,6 +64,7 @@ function dots(note: number | null): Dot[] {
 onMount(() => {
 	filters = parseFilters(new URLSearchParams(window.location.search));
 	today = todayInParis();
+	moreOpen = extraCount > 0;
 	ready = true;
 });
 
@@ -67,9 +79,9 @@ $effect(() => {
 {#if ready}
 	<form class="filters" aria-label="Filtrer les courses" onsubmit={(event) => event.preventDefault()}>
 		<fieldset>
-			<legend>Format</legend>
+			<legend class="visually-hidden">Format</legend>
 			{#each [["", "Tous"], ["solo", "Solo"], ["duo", "Duo"], ["equipe", "Équipe"]] as [value, label] (value)}
-				<label class="choice">
+				<label class="segment">
 					<input
 						type="radio"
 						name="format"
@@ -82,6 +94,20 @@ $effect(() => {
 			{/each}
 		</fieldset>
 
+		<label class="field">
+			Trier par
+			<select
+				value={filters.tri}
+				onchange={(event) => (filters.tri = event.currentTarget.value as CatalogueFilters["tri"])}
+			>
+				<option value="date">Prochaine date</option>
+				<option value="difficulte">Difficulté croissante</option>
+			</select>
+		</label>
+
+		<details bind:open={moreOpen}>
+			<summary>Plus de filtres{extraCount > 0 ? ` (${extraCount})` : ""}</summary>
+			<div class="more">
 		<label class="field">
 			Difficulté maximale
 			<select
@@ -123,17 +149,6 @@ $effect(() => {
 			</select>
 		</label>
 
-		<label class="field">
-			Trier par
-			<select
-				value={filters.tri}
-				onchange={(event) => (filters.tri = event.currentTarget.value as CatalogueFilters["tri"])}
-			>
-				<option value="date">Prochaine date</option>
-				<option value="difficulte">Difficulté croissante</option>
-			</select>
-		</label>
-
 		<label class="choice">
 			<input type="checkbox" checked={filters.sansCourse} onchange={(event) => (filters.sansCourse = event.currentTarget.checked)} />
 			Sans course à pied
@@ -143,6 +158,8 @@ $effect(() => {
 			<input type="checkbox" checked={filters.dans3Mois} onchange={(event) => (filters.dans3Mois = event.currentTarget.checked)} />
 			Date dans les 3 mois
 		</label>
+			</div>
+		</details>
 	</form>
 {/if}
 
@@ -154,50 +171,40 @@ $effect(() => {
 		<li class="card">
 			<RacePhoto slug={race.slug} {base} />
 			<div class="body">
-			<div class="head">
-				<div>
-					<h2><a href={withBase(base, `/courses/${race.slug}/`)}>{race.nom}</a></h2>
-					<p class="meta">{race.organisateur} · {race.duree}</p>
-				</div>
+				<h2><a href={withBase(base, `/courses/${race.slug}/`)}>{race.nom}</a></h2>
+				<p class="meta">{race.duree}</p>
 				{#if race.noteGlobale === null}
 					<p class="global pending">Note à venir — règlement non public</p>
 				{:else}
 					<p class="global">
+						<span class="global-value">{formatNote(race.noteGlobale)}</span><span class="global-max">/5</span>
+						<span class="visually-hidden">de difficulté globale</span>
 						<span class="dots" aria-hidden="true">
 							{#each dots(race.noteGlobale) as dot, index (index)}
 								<i class={dot}></i>
 							{/each}
 						</span>
-						<span class="global-value">{formatNote(race.noteGlobale)}</span><span class="global-max">/5</span>
-						<span class="visually-hidden">de difficulté globale</span>
 					</p>
 				{/if}
-			</div>
-			<div class="gauges">
-				<Gauge label="Globale" note={race.noteGlobale} />
-				{#each CATEGORIES as category (category)}
-					<Gauge label={CATEGORY_LABELS[category]} note={race.notes[category].note} />
-				{/each}
-			</div>
-			<ul class="badges" aria-label="Formats de participation">
-				{#each race.formats as format (format)}
-					<li class={format === "solo" ? "badge" : "badge-duo"}>{FORMAT_LABELS[format]}</li>
-				{/each}
-				{#if race.typeCourse === "obstacles"}
-					<li class="badge badge-obstacles">Course à obstacles</li>
-				{/if}
-			</ul>
-			{#if next}
+				<ul class="badges" aria-label="Formats de participation">
+					{#each race.formats as format (format)}
+						<li>{FORMAT_LABELS[format]}</li>
+					{/each}
+					{#if race.typeCourse === "obstacles"}
+						<li>Course à obstacles</li>
+					{/if}
+				</ul>
 				<p class="next">
-					Prochaine date : <strong>{formatEventDates(next)}</strong> · {next.ville} ({COUNTRY_LABELS[next.pays]})
+					{#if next}
+						<strong>{formatEventDates(next)}</strong><br />{next.ville} ({COUNTRY_LABELS[next.pays]})
+					{:else}
+						Pas de date annoncée
+					{/if}
 				</p>
-			{:else}
-				<p class="next none">Pas de date annoncée</p>
-			{/if}
 			</div>
 		</li>
 	{:else}
-		<li class="empty">Aucune course ne correspond à ces filtres.</li>
+		<li class="no-result">Aucune course ne correspond à ces filtres.</li>
 	{/each}
 </ul>
 
@@ -205,29 +212,98 @@ $effect(() => {
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-3);
-		align-items: end;
-		margin-bottom: var(--space-4);
+		gap: var(--space-2) var(--space-4);
+		align-items: center;
 	}
 
 	fieldset {
 		display: flex;
-		flex-wrap: wrap;
-		gap: var(--space-1) var(--space-3);
-		border: 0;
-		padding: 0;
+		min-inline-size: 0;
 		margin: 0;
+		padding: 3px;
+		border: 2px solid var(--color-line);
+		border-radius: var(--radius-button);
 	}
 
-	legend,
+	/* Format : un seul bloc, la case choisie est pleine */
+	.segment {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		padding-inline: var(--space-3);
+		border-radius: calc(var(--radius-button) - 3px);
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	.segment input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: pointer;
+	}
+
+	.segment:has(:checked) {
+		background: var(--color-duo-bg);
+		color: var(--color-duo-text);
+	}
+
+	.segment:has(:focus-visible) {
+		outline: 3px solid var(--color-focus);
+		outline-offset: 3px;
+	}
+
 	.field {
-		font-size: 0.875rem;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
 		color: var(--color-text-muted);
 	}
 
-	.field {
-		display: grid;
-		gap: var(--space-1);
+	select {
+		min-height: var(--tap-min);
+		padding: var(--space-1) var(--space-2);
+		border: 2px solid var(--color-line);
+		border-radius: var(--radius-button);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
+		font-weight: 600;
+	}
+
+	details {
+		flex: 1 1 10rem;
+	}
+
+	details[open] {
+		flex-basis: 100%;
+	}
+
+	summary {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--tap-min);
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.25em;
+		cursor: pointer;
+	}
+
+	.more {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2) var(--space-4);
+		padding: var(--space-3);
+		border-radius: var(--radius);
+		background: var(--color-surface);
+	}
+
+	.more select {
+		background: var(--color-bg);
 	}
 
 	.choice {
@@ -235,112 +311,116 @@ $effect(() => {
 		align-items: center;
 		gap: var(--space-2);
 		min-height: var(--tap-min);
+		cursor: pointer;
 	}
 
-	input {
+	.choice input {
 		width: 1.25rem;
 		height: 1.25rem;
 		accent-color: var(--color-title-a);
 	}
 
-	select {
-		min-height: var(--tap-min);
-		padding-inline: var(--space-2);
-		border: 1px solid var(--color-line);
-		border-radius: 0.5rem;
-		background: var(--color-surface);
-		color: var(--color-text);
-		font: inherit;
-	}
-
 	.count {
+		margin: var(--space-3) 0;
 		color: var(--color-text-muted);
 	}
 
 	.cards {
-		max-width: 60rem;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+		gap: var(--space-3);
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		border-bottom: 1px solid var(--color-line);
 	}
 
 	.card {
 		position: relative;
 		display: grid;
-		gap: var(--space-3) var(--space-4);
-		padding-block: var(--space-4);
-		border-top: 1px solid var(--color-line);
-		background: transparent;
+		grid-template-rows: auto 1fr;
+		overflow: hidden;
+		border-radius: var(--radius);
+		background: var(--color-surface);
 	}
 
 	.body {
 		display: grid;
-		align-content: start;
-		gap: var(--space-3);
-		min-width: 0;
-	}
-
-	@media (min-width: 48rem) {
-		.card {
-			grid-template-columns: 20rem 1fr;
-			align-items: start;
-		}
-	}
-
-	.head {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-2) var(--space-3);
+		grid-template-rows: auto auto 1fr auto auto;
+		gap: var(--space-1);
+		padding: var(--space-3);
 	}
 
 	h2 {
-		font-size: clamp(1.75rem, 4vw, 2.25rem);
-		margin-bottom: var(--space-1);
+		margin: 0;
+		font-size: 1.5rem;
 	}
 
+	/* Toute la carte est cliquable. */
 	h2 a {
 		text-decoration: none;
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border-radius: var(--radius);
+		}
 	}
 
-	/* Toute la ligne est cliquable via le lien du titre. */
-	h2 a::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-	}
-
-	h2 a:hover {
+	.card:hover h2 a {
 		text-decoration: underline;
 	}
 
-	.meta {
+	h2 a:focus-visible {
+		outline: none;
+
+		&::after {
+			outline: 3px solid var(--color-focus);
+			outline-offset: -3px;
+		}
+	}
+
+	.meta,
+	.next {
 		margin: 0;
 		color: var(--color-text-muted);
-		font-size: 0.875rem;
+	}
+
+	.next strong {
+		color: var(--color-text);
 	}
 
 	.global {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
-		gap: var(--space-2);
-		margin: 0;
+		margin: var(--space-1) 0;
+	}
+
+	.global-value {
 		font-family: var(--font-title);
+		font-size: 2.25rem;
 		font-weight: 800;
 		line-height: 1;
-		white-space: nowrap;
+		letter-spacing: -0.04em;
+	}
+
+	.global-max {
+		align-self: flex-end;
+	}
+
+	.global.pending {
+		color: var(--color-text-muted);
 	}
 
 	.dots {
 		display: inline-flex;
 		gap: 5px;
+		margin-left: auto;
 	}
 
 	.dots i {
-		width: 10px;
-		height: 10px;
+		width: 14px;
+		height: 14px;
 		border-radius: 50%;
 		background: var(--color-title-b);
 	}
@@ -355,66 +435,59 @@ $effect(() => {
 		box-shadow: inset 0 0 0 1.5px var(--color-title-b);
 	}
 
-	.global.pending {
-		max-width: 16rem;
-		font-family: var(--font-text);
-		font-weight: 600;
-		font-size: 0.875rem;
-		line-height: 1.3;
-		white-space: normal;
-		color: var(--color-text-muted);
-	}
-
-	.global-value {
-		font-size: 1.5rem;
-	}
-
-	.global-max {
-		font-size: 1.25rem;
-		color: var(--color-text-muted);
-	}
-
-	.gauges {
-		display: grid;
-		gap: var(--space-1);
-	}
-
 	.badges {
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-2);
-		padding: 0;
 		margin: 0;
+		padding: 0;
+		font-weight: 600;
 		list-style: none;
 	}
 
-	.badge {
-		padding: var(--space-1) var(--space-2);
-		border: 1px solid var(--color-line);
-		border-radius: 999px;
-		font-size: 0.875rem;
-		font-weight: 600;
+	.badges li + li::before {
+		content: "·" / "";
+		margin-inline: var(--space-2);
+		color: var(--color-title-b);
 	}
 
-	.next {
-		margin: 0;
-		font-size: 0.875rem;
+	/* Téléphone : une ligne par course, photo à gauche, pour tout voir vite. */
+	@media (max-width: 39.99rem) {
+		.card {
+			grid-template-columns: 7.5rem 1fr;
+			grid-template-rows: 1fr;
+		}
+
+		.card > :global(:first-child) {
+			height: 100%;
+			min-height: 100%;
+			aspect-ratio: auto;
+			object-fit: cover;
+		}
+
+		.body {
+			padding: var(--space-2) var(--space-3);
+		}
+
+		h2 {
+			font-size: 1.25rem;
+		}
+
+		.global {
+			margin: 0;
+		}
+
+		.global-value {
+			font-size: 1.625rem;
+		}
+
+		.dots i {
+			width: 11px;
+			height: 11px;
+		}
 	}
 
-	.next.none {
-		color: var(--color-text-muted);
-	}
-
-	.empty {
-		color: var(--color-text-muted);
-	}
-
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+	.no-result {
+		grid-column: 1 / -1;
+		padding-block: var(--space-4);
 	}
 </style>

@@ -74,8 +74,8 @@ Le catalogue compare 11 formats de course, pas 11 marques : HYROX solo et HYROX 
 
 ### Page catalogue
 
-- Une ligne par course, comme « Par où commencer » : nom, note globale écrite et en pastilles, 4 mini-jauges (course, force, cardio/ergo, gym/agilité), formats de participation, prochaine date + ville. Pas de carte blanche.
-- Filtres : format (solo, duo, équipe), note globale maximale, « sans course à pied », pays, « date dans les 3 mois ». Les filtres se reflètent dans l'URL pour être partageables.
+- Une carte photo par course : nom, durée, note globale écrite et en pastilles, formats de participation, prochaine date + ville. Toute la carte est cliquable. Les 4 jauges sont sur la fiche et dans le duel. Sur téléphone, la photo passe à gauche pour garder une liste courte.
+- Filtres : format (solo, duo, équipe), note globale maximale, « sans course à pied », pays, « date dans les 3 mois ». Les filtres se reflètent dans l'URL pour être partageables. Le format et le tri sont toujours visibles ; les autres sont rangés derrière « Plus de filtres », qui indique combien sont actifs.
 - Tri : prochaine date (par défaut) ou difficulté croissante.
 - Une course sans date à venir reste visible avec « Pas de date annoncée », en fin de liste.
 - Une course dont la note globale manque (règlement non public) affiche « Note à venir — règlement non public ».
@@ -89,8 +89,8 @@ Spartan Sprint porte un badge « Course à obstacles » ; un filtre « Type : hy
 3. Les 4 catégories notées de 1 à 5, chacune avec un « Pourquoi 3/5 ? » qui affiche les données du barème.
 4. Les 3 prochaines dates en France et pays proches, avec ville, pays et lien d'inscription ; mention « Dates vérifiées le … ».
 5. Lien vers le site officiel. Pour HYROX, les liens (site et inscriptions) pointent uniquement vers la page d'accueil de hyrox.com, avec la mention « Inscriptions sur hyrox.com » (art. 7.4 de leurs conditions d'utilisation).
-6. Lien « Essayer un WOD inspiré de cette course » vers `/wod/?course={slug}` (générateur pré-réglé). Ce n'est pas un second bouton plein : l'inscription l'est déjà.
-7. Lien « Pas sûr que ce soit pour toi ? Fais le quiz ».
+6. Bouton discret « M'entraîner pour cette course » vers `/wod/?course={slug}` (générateur pré-réglé), à côté de « Comparer avec une autre course ». Le seul bouton plein reste l'inscription.
+7. Le quiz reste accessible par le menu et le pied de page.
 
 ### Données d'une course (un fichier JSON par course, validé par un schéma)
 
@@ -361,10 +361,11 @@ Le tableau et les cinq règles ci-dessus restent la référence. Ces précisions
 La page `/wod` est une **machine à tirer les séances**, pas un formulaire. Le WOD est dans la navigation.
 
 - Le niveau se choisit en un tap : Débutant, Intermédiaire, Confirmé (une, deux ou trois flammes). Il n'est pas tiré : sans choix, c'est Débutant.
-- Quatre cases : Course, Format, Matériel, Durée. Avant le premier tirage, elles montrent « ? ». « Tirer ma séance » les fait tourner environ une seconde, puis elles s'arrêtent sur le résultat. Ensuite, le bouton devient « Relancer la machine » : nouvelle graine, mêmes cases gardées.
-- « Garder » fige la valeur tirée. Toucher une case permet aussi de choisir une valeur précise, ou « Surprise » pour la laisser à la machine. Une case gardée est en corail et dit « Gardé ».
+- **Un mini-jeu sur un seul écran** : quatre étapes se remplacent (la machine, la séance, le jeu, la fin), et chacune tient sans défiler sur un téléphone de 390 × 664 px. Un test le vérifie.
+- Quatre cases : Course, Format, Matériel, Durée. Avant le premier tirage, elles montrent « ? ». « Tirer ma séance » les fait tourner environ une seconde. « Relancer » retire avec les mêmes cases gardées ; « Régler » ramène à la machine.
+- Sur la machine, toucher une case ouvre un panneau pour choisir une valeur précise, ou « Surprise ». Sur la séance, toucher un cadenas garde ou libère la valeur tirée. Une case gardée est en corail, avec un cadenas fermé ou le mot « gardé ».
 - Si une graine ne donne aucune séance, la machine en essaie d'autres (25 au plus) avant d'afficher un message.
-- Les exercices sont des cartes corail et cobalt, chacun une seule fois, avec le volume en grand. La consigne est derrière « Comment faire ».
+- Les exercices sont des cartes corail et cobalt, chacun une seule fois, avec le volume en grand. La consigne s'ouvre en touchant la carte. Pendant le jeu, le chrono passe en haut, les cartes restent dessous.
 - À la fin du minuteur : « Bravo, c'est fait ! », avec les tours comptés. « Défie un ami » envoie un message et le lien de la même séance (partage du téléphone, sinon copie).
 - Pas de score gardé, pas de classement : rien n'est enregistré. Si le téléphone demande moins d'animations, rien ne tourne.
 - L'adresse ne contient un verrou que s'il est posé :
@@ -392,7 +393,7 @@ Le minuteur est sur la page de la séance. Il dure `sessionSeconds`, la durée d
 - Décompte de 10 s. Bip à 3, à 2, à 1 et au départ. EMOM : bip en plus à chaque minute. Intervalles : bip au passage entre travail et repos. AMRAP et For Time bipent au départ et à la fin.
 - Pause et reprise : le temps passé en pause ne compte pas. Le compteur de tours n'augmente qu'au tap, il ne se déduit pas.
 - Si l'onglet ralentit ou si l'écran se verrouille, au retour on relit l'horloge. Un seul bip est joué, le dernier. L'écran reste allumé pendant la séance, pause comprise (Wake Lock), puis le téléphone peut se rendormir à la fin.
-- Une seule action pleine : « Lancer », qui devient « Pause », « Reprendre », puis « Recommencer ». « Relancer la machine » passe en bouton discret dès que la séance est affichée. Les chiffres sont en encre sur un fond corail, la couleur du temps qui défile (§9).
+- Une seule action pleine : « Lancer », qui devient « Pause », « Reprendre », puis « Recommencer ». Le chrono n'apparaît qu'une fois lancé ; « Arrêter » ramène à la séance. Les chiffres sont en encre sur un fond corail, la couleur du temps qui défile (§9).
 
 ## 9. Direction artistique
 
@@ -410,8 +411,8 @@ La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos
 - « Station 0 » domine l'en-tête : grand, très gras, le « 0 » en corail. Le menu reste petit et fin à côté (dessous sur téléphone). La page en cours est soulignée, et signalée aux lecteurs d'écran.
 - Titres en Plus Jakarta Sans, en minuscules, lettres serrées (D8). Les titres de section alternent cobalt clair et corail, suivis d'un trait qui s'efface.
 - Gros chiffres comme élément graphique : notes /5, distances, minuteur.
-- Boutons peu arrondis (6 px), jamais en pilule. Liens secondaires isolés : sans soulignement, avec une flèche corail ; soulignés au survol.
-- Accueil : photo plein cadre d'un sled et de kettlebells dans une salle vide, noir et blanc avec seulement le matériel en corail et cobalt ; texte en bas à gauche. Pas de personne sur la photo. L'image est décorative et générée pour le site, sans marque : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois photos de course avec un bandeau corail ou cobalt.
+- Boutons peu arrondis (6 px), jamais en pilule. Action secondaire : bouton à contour (`.button-ghost`). **Pas de lien à flèche.** Les liens de service (méthode, comparateur) sont dans le pied de page.
+- Accueil : photo plein cadre d'un sled et de kettlebells dans une salle vide, noir et blanc avec seulement le matériel en corail et cobalt ; texte en bas à gauche. Pas de personne sur la photo. L'image est décorative et générée pour le site, sans marque : on peut la remplacer par un autre fichier du même nom. Sous la photo, trois étapes numérotées en tuiles photo : Trouve (quiz), Compare (courses), Entraîne-toi (WOD).
 - Le site entier reste sombre, même si le téléphone est en mode clair. Catalogue et fiches gardent des listes en lignes. Beaucoup d'air, une seule action pleine (cobalt) par écran.
 - Jauges de difficulté en segments (5 pastilles), lisibles en un coup d'œil.
 
@@ -488,7 +489,7 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
   - Une Pull Request rouge ne peut pas être fusionnée.
 - **US0.3 Déploiement.** Chaque fusion sur `main` met le site en ligne (GitHub Pages, `deploy.yml`).
   - Le site est accessible publiquement moins de 5 min après la fusion.
-- **US0.4 DA et gabarit.** Variables de couleur et de typo, thème sombre et clair, en-tête avec Courses, Quiz, WOD.
+- **US0.4 DA et gabarit.** Variables de couleur et de typo, thème sombre et clair, en-tête avec Quiz, Courses, WOD et pied de page.
   - Le test de contraste passe sur toutes les combinaisons utilisées.
 - **US0.5 Schémas de données.** Course, événement, exercice.
   - Un fichier de données invalide fait échouer le build avec un message qui nomme le champ fautif.
@@ -515,17 +516,17 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
   - Une source en panne ouvre un ticket GitHub et laisse les anciennes dates en place.
 - **US1.6** En tant que mainteneuse, je veux corriger une date à la main afin de ne pas dépendre du collecteur.
   - Une entrée de `events-manual/` remplace la donnée collectée au prochain build.
-- **US1.7** Page d'accueil : la promesse et l'entrée vers le catalogue.
+- **US1.7** Page d'accueil : la promesse, « Trouver ma course » (quiz) en action principale, « Voir les 11 courses » en second.
 - **US1.9** Comparateur « Le duel » (`/comparer/`) : deux courses face à face, choisies d'un tap parmi leurs photos. Barres opposées pour la note globale et les 4 catégories, puis durée, distance à courir, nombre d'épreuves, formats et prochaine date. Le verdict dit seulement laquelle est la plus accessible (note globale la plus basse), jamais laquelle est « meilleure ». Adresse `?a={slug}&b={slug}`. Accès depuis le catalogue et chaque fiche, pas depuis le menu.
 - **US1.10** Une photo par course (matériel emblématique, sans personne ni marque, noir et blanc avec corail et cobalt), sur l'accueil, le catalogue, les fiches et le duel. Sans photo, des vagues. Manquent Spartan Sprint, Turf Games et XENOM.
-- **US1.8** Section « Le concept » sur l'accueil, entre la photo et « Par où commencer » : ce qu'est une course hybride, pourquoi le nom Station 0, puis les trois parcours du §2 en liens simples (Compare, Choisis, Essaie), sans deuxième bouton plein.
+- **US1.8** Section « La station d'avant la première » sur l'accueil : ce qu'est une course hybride, pourquoi le nom, puis les trois étapes du site dans l'ordre du menu (Quiz, Courses, WOD).
 
 ### Lot 2 — Quiz (taille M)
 
 - **US2.1** Moteur de scoring en TypeScript pur, coefficients en config.
   - Les profils de référence du §7 donnent le résultat attendu.
 - **US2.2** En tant que débutant, je veux répondre à 7 questions simples afin d'être orienté sans connaître le jargon.
-  - Une question par écran, barre de progression, retour possible, utilisable au clavier.
+  - Une question par écran, qui tient sans défiler. **Un clic répond et passe à la suite**, sans bouton à valider ; la dernière réponse ouvre le résultat. Barre de progression, retour possible, utilisable au clavier. Sans JavaScript, les 7 questions s'affichent avec un bouton.
   - Terminé en moins de 90 secondes lors d'un test avec 3 personnes.
 - **US2.3** En tant que débutant, je veux une course recommandée et la raison afin de passer à l'action.
   - Résultat conforme au §7 : recommandation, alternative conditionnelle, point d'attention, lien WOD, cas « moins de 40 % ».

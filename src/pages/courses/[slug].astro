@@ -145,7 +145,7 @@ const eventsJsonLd = raceEventsJsonLd(race, allUpcoming);
 				</details>
 			</li>
 		</ul>
-		<p><a class="arrow-link" href={withBase(base, "/methode/")}>Comment on note</a></p>
+		<p><a href={withBase(base, "/methode/")}>Comment on note</a></p>
 	</section>
 
 	<!-- 4. Prochaines dates -->
@@ -218,15 +218,10 @@ const eventsJsonLd = raceEventsJsonLd(race, allUpcoming);
 	<!-- 6 et 7. Lien vers le générateur pré-réglé, puis le quiz -->
 	<section aria-labelledby="ensuite" class="next">
 		<h2 id="ensuite" class="section-title">Et ensuite ?</h2>
-		<p>
-			<a class="arrow-link" href={withBase(base, wodPresetPath(race.slug))}>Essayer un WOD inspiré de cette course</a>
-		</p>
-		<p>
-			<a class="arrow-link" href={withBase(base, `/comparer/?a=${race.slug}`)}>Comparer avec une autre course</a>
-		</p>
-		<p>
-			<a class="arrow-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? <strong>Fais le quiz</strong></a>
-		</p>
+		<div class="actions-row">
+			<a class="button-ghost" href={withBase(base, wodPresetPath(race.slug))}>M'entraîner pour cette course</a>
+			<a class="button-ghost" href={withBase(base, `/comparer/?a=${race.slug}`)}>Comparer avec une autre course</a>
+		</div>
 	</section>
 </BaseLayout>
 

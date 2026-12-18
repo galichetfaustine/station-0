@@ -11,32 +11,12 @@ const config = wodConfigSchema.parse(wodConfigJson);
 const raceOptions = races.map((race) => ({ slug: race.slug, nom: race.nom }));
 ---
 
-<BaseLayout
+<BaseLayout screen
 	title="WOD"
 	description="Une séance de 15 ou 20 minutes, en un clic. Le lien de la page redonne la même séance."
 >
-	<h1>Tire ton <span>WOD.</span></h1>
-	<p class="intro">
-		Choisis ton niveau, lance la machine et bouge 15 à 20 minutes. Un résultat te plaît ? Garde-le et relance le reste.
-	</p>
 	<noscript>
 		<p>Pour tirer une séance, active JavaScript. Rien n'est enregistré.</p>
 	</noscript>
 	<WodGenerator client:load {exercises} races={raceOptions} {config} />
 </BaseLayout>
-
-<style>
-	h1 {
-		margin-bottom: var(--space-2);
-	}
-
-	h1 span {
-		color: var(--color-title-b);
-	}
-
-	.intro {
-		max-width: 36rem;
-		margin: 0 0 var(--space-4);
-		color: var(--color-text-muted);
-	}
-</style>

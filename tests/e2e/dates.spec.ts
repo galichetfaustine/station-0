@@ -9,7 +9,7 @@ test("les cartes montrent la prochaine date, ou « Pas de date annoncée » en f
 	page,
 }) => {
 	await page.goto("courses/");
-	await expect(card(page, "HYROX Open solo")).toContainText("Prochaine date :");
+	await expect(card(page, "HYROX Open solo")).toContainText(/\d{4}/);
 	await expect(card(page, "XENOM")).toContainText("Pas de date annoncée");
 	await expect(page.locator(".cards > li.card").last()).toContainText(
 		"Pas de date annoncée",
@@ -36,6 +36,7 @@ test("le filtre « date dans les 3 mois » se reflète dans l'URL", async ({
 	page,
 }) => {
 	await page.goto("courses/");
+	await page.getByText("Plus de filtres").click();
 	await page.getByRole("checkbox", { name: "Date dans les 3 mois" }).check();
 	await expect(page).toHaveURL(/dans3Mois=1/);
 	await expect(card(page, "XENOM")).toHaveCount(0);
@@ -84,9 +85,7 @@ test.describe("une date passée n'apparaît jamais, même si le site n'a pas ét
 		await expect(card(page, "HYROX Open solo")).toContainText(
 			"Pas de date annoncée",
 		);
-		await expect(card(page, "The Hybrid Games")).toContainText(
-			"Prochaine date :",
-		);
+		await expect(card(page, "The Hybrid Games")).toContainText(/\d{4}/);
 	});
 });
 

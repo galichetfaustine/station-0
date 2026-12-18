@@ -21,7 +21,10 @@ test("le duel se lit dans l'adresse et change d'un tap", async ({ page }) => {
 
 test("le catalogue et la fiche mènent au duel", async ({ page }) => {
 	await page.goto("courses/");
-	await page.getByRole("link", { name: "Comparer deux courses" }).click();
+	await page
+		.getByRole("main")
+		.getByRole("link", { name: "Comparer deux courses" })
+		.click();
 	await expect(page).toHaveURL(/\/comparer\/$/);
 	await page.goto("courses/deka-mile/");
 	await page

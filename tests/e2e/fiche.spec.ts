@@ -28,29 +28,23 @@ test("la fiche HYROX Open solo présente les 7 blocs du §4", async ({
 	await expect(
 		page.getByRole("link", { name: "Site officiel : hyrox.com" }),
 	).toHaveAttribute("href", "https://hyrox.com");
-	// 6. et 7. Générateur pré-réglé et quiz
+	// 6. Générateur pré-réglé
 	await expect(
 		page.getByRole("link", {
-			name: "Essayer un WOD inspiré de cette course",
+			name: "M'entraîner pour cette course",
 		}),
 	).toHaveAttribute("href", /\/wod\/\?course=hyrox-open$/);
-	await expect(page.getByText("Pas sûr que ce soit pour toi ?")).toBeVisible();
-	await expect(
-		page.getByRole("link", {
-			name: "Pas sûr que ce soit pour toi ? Fais le quiz",
-		}),
-	).toHaveAttribute("href", /\/quiz\/$/);
 	await expect(page.locator("main .button")).toHaveCount(1);
 });
 
 test("le lien WOD de la fiche verrouille cette course", async ({ page }) => {
 	await page.goto("courses/deka-mile/");
 	await page
-		.getByRole("link", { name: "Essayer un WOD inspiré de cette course" })
+		.getByRole("link", { name: "M'entraîner pour cette course" })
 		.click();
 	await expect(page).toHaveURL(/\/wod\/\?course=deka-mile$/);
 	await expect(page.locator("[data-reel=course]")).toContainText("DEKA MILE");
-	await expect(page.locator("[data-reel=course]")).toContainText("Gardé");
+	await expect(page.locator("[data-reel=course]")).toContainText("gardé");
 	await expect(page.getByRole("heading", { name: "Séance" })).toHaveCount(0);
 });
 

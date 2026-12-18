@@ -270,7 +270,7 @@ onDestroy(() => {
 </script>
 
 <div class="timer">
-	<div class="clock">
+	<div class="clock" hidden={shown.phase === "idle"}>
 		<p class="status">{status}</p>
 		<p class="digits">{clock}</p>
 		{#if exerciseName && (session.format === "emom" || session.format === "intervalles")}
@@ -279,34 +279,46 @@ onDestroy(() => {
 		{#if session.format === "forTime"}
 			<p class="cap">Cap {formatClock(Math.round(plan.durationMs / 1000))}</p>
 		{/if}
+		{#if shown.phase !== "done"}
+			<p class="rounds">Tours : {shown.rounds}</p>
+		{/if}
 		<p class="visually-hidden" role="timer">{spoken}</p>
 	</div>
 
 	<button class="button" type="button" onclick={primary}>{actionLabel}</button>
 
-	{#if shown.phase !== "idle"}
+	{#if shown.phase !== "idle" && shown.phase !== "done"}
 		<button class="secondary" type="button" onclick={countRound}>
 			Compter un tour
 		</button>
-		<p class="rounds">Tours : {shown.rounds}</p>
 	{/if}
 </div>
 
 <style>
 	.timer {
 		display: grid;
-		gap: var(--space-3);
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-2);
+	}
+
+	.button:last-child {
+		grid-column: 1 / -1;
 	}
 
 	.clock {
+		grid-column: 1 / -1;
 		display: grid;
 		justify-items: center;
-		gap: var(--space-2);
-		padding: var(--space-4) var(--space-3);
+		gap: var(--space-1);
+		padding: var(--space-2) var(--space-3) var(--space-3);
 		border-radius: var(--radius);
 		background: var(--color-time-bg);
 		color: var(--color-time-text);
 		text-align: center;
+	}
+
+	.clock[hidden] {
+		display: none;
 	}
 
 	.status,
@@ -320,7 +332,7 @@ onDestroy(() => {
 	.digits {
 		font-family: var(--font-title);
 		font-weight: 800;
-		font-size: clamp(5rem, 25vw, 9rem);
+		font-size: clamp(4.5rem, 22vw, 8rem);
 		line-height: 1;
 		letter-spacing: -0.02em;
 		font-variant-numeric: tabular-nums;
@@ -333,7 +345,7 @@ onDestroy(() => {
 	}
 
 	.current {
-		font-size: clamp(1.5rem, 6vw, 2.25rem);
+		font-size: clamp(1.25rem, 5vw, 2rem);
 	}
 
 	.timer :global(.button),

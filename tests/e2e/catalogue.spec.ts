@@ -15,15 +15,14 @@ test.describe("sans JavaScript", () => {
 	});
 });
 
-test("chaque carte montre la note globale, les 4 jauges et les formats", async ({
+test("chaque carte montre la note globale, la durée et les formats", async ({
 	page,
 }) => {
 	await page.goto("courses/");
 	const hyrox = cards(page).filter({ hasText: "HYROX Open solo" });
-	await expect(hyrox).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
 	await expect(hyrox.locator(".global-value")).toHaveText("4");
-	await expect(hyrox.locator(".gauge")).toHaveCount(5);
-	await expect(hyrox.getByText("Course", { exact: true })).toBeVisible();
+	await expect(hyrox.locator(".dots .full")).toHaveCount(4);
+	await expect(hyrox.locator(".meta")).not.toBeEmpty();
 	await expect(
 		hyrox.getByRole("listitem").filter({ hasText: "Solo" }),
 	).toBeVisible();
@@ -39,6 +38,7 @@ test("les filtres de l'URL s'appliquent à l'ouverture", async ({ page }) => {
 
 test("changer un filtre met à jour la liste et l'URL", async ({ page }) => {
 	await page.goto("courses/");
+	await page.getByText("Plus de filtres").click();
 	await page.getByLabel("Type").selectOption("obstacles");
 	await expect(cards(page)).toHaveCount(1);
 	await expect(cards(page)).toContainText("Course à obstacles");
@@ -65,9 +65,7 @@ test("une note globale en demi-point s'affiche « 3,5 » avec une demi-pastille"
 	await page.goto("courses/");
 	const doubles = cards(page).filter({ hasText: "HYROX Doubles" });
 	await expect(doubles.locator(".global-value")).toHaveText("3,5");
-	await expect(
-		doubles.locator(".gauge").first().locator(".dot.half"),
-	).toHaveCount(1);
+	await expect(doubles.locator(".dots .half")).toHaveCount(1);
 });
 
 test("Turf Games et XENOM affichent « Note à venir — règlement non public »", async ({
@@ -79,4 +77,14 @@ test("Turf Games et XENOM affichent « Note à venir — règlement non public �
 			"Note à venir — règlement non public",
 		);
 	}
+});
+
+test("les filtres repliés s'ouvrent seuls quand l'un d'eux est actif", async ({
+	page,
+}) => {
+	await page.goto("courses/");
+	await expect(page.getByLabel("Pays")).toBeHidden();
+	await page.goto("courses/?pays=FR");
+	await expect(page.getByText("Plus de filtres (1)")).toBeVisible();
+	await expect(page.getByLabel("Pays")).toBeVisible();
 });

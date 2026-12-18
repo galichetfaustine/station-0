@@ -52,11 +52,13 @@ test("l'en-tête ne montre que les pages existantes et signale la page en cours"
 }) => {
 	await page.goto("./");
 	const nav = page.getByRole("navigation", { name: "Navigation principale" });
-	await expect(nav.getByRole("link")).toHaveText(["Courses", "Quiz", "WOD"]);
+	await expect(nav.getByRole("link")).toHaveText(["Quiz", "Courses", "WOD"]);
 
 	await nav.getByRole("link", { name: "Courses" }).click();
 	await expect(page).toHaveURL(/\/courses\/$/);
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("Courses");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+		"Les courses",
+	);
 	const coursesLink = nav.getByRole("link", { name: "Courses" });
 	await expect(coursesLink).toHaveAttribute("aria-current", "page");
 	await expect(coursesLink).toHaveCSS("text-decoration-line", "underline");

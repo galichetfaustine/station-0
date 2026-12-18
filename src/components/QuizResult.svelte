@@ -79,7 +79,7 @@ function nextDate(slug: string): string {
 	{/if}
 
 	<div class="links">
-		<a class="arrow-link" href={withBase(base, wodPresetPath(course.slug))}>WOD pour progresser</a>
+		<a class="button-ghost" href={withBase(base, wodPresetPath(course.slug))}>WOD pour progresser</a>
 		<a
 			class="text-link"
 			href={editHref}
@@ -97,8 +97,7 @@ function nextDate(slug: string): string {
 	.result {
 		display: grid;
 		gap: var(--space-5);
-		max-width: 40rem;
-		margin-top: var(--space-5);
+		margin-top: calc(-1 * var(--space-3));
 	}
 
 	.band {

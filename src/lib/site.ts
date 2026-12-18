@@ -13,7 +13,7 @@ export const SITE = {
 
 /** Entrées de la navigation. Le WOD y est depuis que la page du générateur existe (US3.3). */
 export const NAV = [
-	{ label: "Courses", path: "/courses/" },
 	{ label: "Quiz", path: "/quiz/" },
+	{ label: "Courses", path: "/courses/" },
 	{ label: "WOD", path: "/wod/" },
 ] as const;

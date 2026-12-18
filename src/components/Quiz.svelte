@@ -47,6 +47,7 @@ const result = $derived(
 			)
 		: null,
 );
+const question = $derived(QUIZ_QUESTIONS[step - 1] ?? QUIZ_QUESTIONS[0]);
 const editHref = $derived(
 	`${action}?${serializeQuizSearch(answers, 1).toString()}`,
 );
@@ -80,8 +81,17 @@ function focusResult() {
 	queueMicrotask(() => document.getElementById("recommandation")?.focus());
 }
 
+/** Un clic répond et passe à la suite : pas de bouton à valider. */
 function choose(id: (typeof QUIZ_QUESTIONS)[number]["id"], value: string) {
 	answers[id] = value;
+	if (step < total) {
+		step += 1;
+		focusQuestion();
+	} else if (profileFromAnswers(answers)) {
+		showResult = true;
+		document.documentElement.dataset.quizResultat = "1";
+		focusResult();
+	}
 }
 
 function editAnswers() {
@@ -97,106 +107,87 @@ function editAnswers() {
 {:else if showResult}
 	<p class="empty">Aucune course notée ne correspond à ce format.</p>
 	<p><a class="text-link" href={editHref} onclick={(event) => { event.preventDefault(); editAnswers(); }}>Modifier mes réponses</a></p>
-{:else}
-<form
-	method="get"
-	{action}
-	autocomplete="off"
-	onsubmit={(event) => {
-		if (!ready) return;
-		event.preventDefault();
-		if (step < total) {
-			step += 1;
-			focusQuestion();
-		} else if (profile) {
-			showResult = true;
-			document.documentElement.dataset.quizResultat = "1";
-			focusResult();
-		}
-	}}
->
-	{#if ready}
-		<p id="quiz-progress">Question {step} sur {total}</p>
-		<progress value={step} max={total} aria-labelledby="quiz-progress"></progress>
-	{/if}
-
-	{#each QUIZ_QUESTIONS as question, index (question.id)}
-		<fieldset hidden={ready && index !== step - 1}>
-			<legend
-				id={ready && index === step - 1 ? "quiz-question" : undefined}
-				tabindex="-1"
-			>
-				{#if ready}
-					<span class="visually-hidden">Question {index + 1} sur {total}. </span>
-				{/if}
-				{question.prompt}
-			</legend>
-			{#each question.options as option (option.value)}
-				<label class="choice">
-					<input
-						type="radio"
-						name={question.id}
-						value={option.value}
-						checked={answers[question.id] === option.value}
-						required={!ready || index === step - 1}
-						onchange={() => choose(question.id, option.value)}
-					/>
-					<span class="label">{option.label}</span>
-					{#if answers[question.id] === option.value}
-						<span class="chosen">Choisie</span>
-					{/if}
-				</label>
-			{/each}
-		</fieldset>
-	{/each}
-
-	<div class="actions">
-		{#if !ready || step < total}
-			<button class="button" type="submit">Continuer</button>
-		{:else}
-			<button class="button" type="submit">Voir ma course</button>
-		{/if}
-		{#if ready && step > 1}
-			<button
-				class="back"
-				type="button"
-				onclick={() => {
-					step -= 1;
-					focusQuestion();
-				}}
-			>
-				Retour
-			</button>
-		{/if}
+{:else if ready}
+	<div class="quiz" role="group" aria-labelledby="quiz-question">
+		<div class="progress">
+			<p id="quiz-progress">Question {step} sur {total}</p>
+			<progress value={step} max={total} aria-labelledby="quiz-progress"></progress>
+		</div>
+		{#key question.id}
+			<h2 id="quiz-question" tabindex="-1">{question.prompt}</h2>
+			<div class="answers">
+				{#each question.options as option (option.value)}
+					<button
+						class="answer"
+						type="button"
+						aria-pressed={answers[question.id] === option.value}
+						onclick={(event) => {
+							// Un double-clic ne doit pas répondre aussi à la question suivante.
+							if (event.detail < 2) choose(question.id, option.value);
+						}}
+					>
+						{option.label}
+					</button>
+				{/each}
+			</div>
+		{/key}
+		<button
+			class="back"
+			type="button"
+			disabled={step === 1}
+			onclick={() => {
+				step -= 1;
+				focusQuestion();
+			}}
+		>
+			Retour
+		</button>
 	</div>
-</form>
+{:else}
+	<!-- Sans JavaScript : les 7 questions d'un coup, envoyées dans l'adresse. -->
+	<form method="get" {action} autocomplete="off">
+		{#each QUIZ_QUESTIONS as item (item.id)}
+			<fieldset>
+				<legend>{item.prompt}</legend>
+				{#each item.options as option (option.value)}
+					<label><input type="radio" name={item.id} value={option.value} required /> {option.label}</label>
+				{/each}
+			</fieldset>
+		{/each}
+		<button class="button" type="submit">Voir ma course</button>
+	</form>
 {/if}
 
 <style>
-	:global(html[data-quiz-resultat="1"]) form {
+	/* Avec JavaScript, le formulaire de secours n'apparaît jamais. */
+	:global(html[data-js]) form {
 		display: none;
 	}
 
-	form {
+	.quiz {
 		display: grid;
-		gap: var(--space-4);
-		max-width: 40rem;
-		margin-top: var(--space-5);
+		grid-template-rows: auto auto 1fr auto;
+		gap: var(--space-3);
+		align-content: start;
+	}
+
+	.progress {
+		display: grid;
+		gap: var(--space-2);
 	}
 
 	#quiz-progress {
-		margin: 0 0 calc(-1 * var(--space-3));
+		margin: 0;
 		color: var(--color-text-muted);
 		font-weight: 600;
 	}
 
 	progress {
 		width: 100%;
-		height: 0.35rem;
+		height: 0.5rem;
 		border: 0;
 		border-radius: 999px;
 		background: var(--color-surface);
-		color: var(--color-text);
 	}
 
 	progress::-webkit-progress-bar {
@@ -207,6 +198,7 @@ function editAnswers() {
 	progress::-webkit-progress-value {
 		background: var(--color-title-b);
 		border-radius: 999px;
+		transition: inline-size 250ms ease-out;
 	}
 
 	progress::-moz-progress-bar {
@@ -214,98 +206,77 @@ function editAnswers() {
 		border-radius: 999px;
 	}
 
-	fieldset {
-		display: grid;
-		gap: 0;
+	h2 {
 		margin: 0;
-		padding: 0;
-		border: 0;
-		border-bottom: 1px solid var(--color-line);
-		min-inline-size: 0;
-	}
-
-	/* Le style ci-dessus gagne sur l'attribut hidden : on le rétablit. */
-	fieldset[hidden] {
-		display: none;
-	}
-
-	legend {
-		max-width: 16ch;
-		margin: 0 0 var(--space-4);
-		padding: 0;
-		font-family: var(--font-title);
-		font-size: clamp(2.5rem, 7vw, 3.75rem);
-		font-weight: 700;
+		font-size: clamp(2rem, 8vw, 3.25rem);
+		font-weight: 800;
 		line-height: 1.05;
 		letter-spacing: -0.045em;
-		text-wrap: balance;
+		outline: none;
 	}
 
-	.choice {
-		position: relative;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-2) var(--space-3);
-		min-height: var(--tap-min);
-		padding-block: var(--space-3);
-		border-top: 1px solid var(--color-line);
-		cursor: pointer;
+	.answers {
+		display: grid;
+		gap: var(--space-2);
+		align-content: start;
 	}
 
-	/* Ligne choisie : trait plus fort et le mot « Choisie », pas seulement une couleur. */
-	.choice:has(:checked) {
+	.answer {
+		min-height: 3.5rem;
+		padding: var(--space-2) var(--space-3);
+		border: 2px solid var(--color-line);
+		border-radius: var(--radius);
 		background: var(--color-surface);
-		box-shadow:
-			inset 0 2px 0 var(--color-title-a),
-			inset 0 -2px 0 var(--color-title-a);
-	}
-
-	.label {
+		color: var(--color-text);
 		font-family: var(--font-title);
-		font-size: clamp(1.125rem, 3vw, 1.375rem);
+		font-size: 1.125rem;
 		font-weight: 700;
-		line-height: 1.25;
+		line-height: 1.2;
 		letter-spacing: -0.02em;
+		text-align: left;
+		cursor: pointer;
+		animation: arrive 260ms ease-out backwards;
 	}
 
-	@media (hover: hover) {
-		.choice:hover .label {
-			text-decoration: underline;
-			text-underline-offset: 0.12em;
+	.answer:nth-child(2) {
+		animation-delay: 40ms;
+	}
+
+	.answer:nth-child(3) {
+		animation-delay: 80ms;
+	}
+
+	.answer:nth-child(n + 4) {
+		animation-delay: 120ms;
+	}
+
+	@keyframes arrive {
+		from {
+			transform: translateX(1.5rem);
 		}
 	}
 
-	/* Case native invisible, étirée sur la ligne : le clic et le focus couvrent toute la réponse. */
-	input {
-		position: absolute;
-		z-index: 1;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		appearance: none;
-		border: 0;
-		background: transparent;
-		cursor: pointer;
+	@media (hover: hover) {
+		.answer:hover {
+			border-color: var(--color-duo-bg);
+			background: var(--color-duo-bg);
+			color: var(--color-duo-text);
+		}
 	}
 
-	.chosen {
-		margin-left: auto;
-		font-weight: 700;
+	.answer:active,
+	.answer[aria-pressed="true"] {
+		border-color: var(--color-time-bg);
+		background: var(--color-time-bg);
+		color: var(--color-time-text);
 	}
 
-	.actions {
-		display: grid;
-		justify-items: start;
-		gap: var(--space-2);
-		margin-top: var(--space-2);
+	.answer[aria-pressed="true"]::after {
+		content: " ✓" / "";
 	}
 
 	.back {
-		display: inline-flex;
-		align-items: center;
+		justify-self: start;
 		min-height: var(--tap-min);
 		min-width: var(--tap-min);
 		padding: 0;
@@ -319,17 +290,34 @@ function editAnswers() {
 		cursor: pointer;
 	}
 
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip-path: inset(50%);
-		white-space: nowrap;
+	.back:disabled {
+		visibility: hidden;
+	}
+
+	form {
+		display: grid;
+		gap: var(--space-4);
+	}
+
+	fieldset {
+		display: grid;
+		gap: var(--space-1);
+		border: 1px solid var(--color-line);
+		border-radius: var(--radius);
+	}
+
+	legend {
+		font-weight: 700;
+	}
+
+	label {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-height: var(--tap-min);
 	}
 
 	.empty {
-		max-width: 36rem;
 		font-size: 1.25rem;
 	}
 
@@ -337,8 +325,22 @@ function editAnswers() {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--tap-min);
-		min-width: var(--tap-min);
 		color: var(--color-text-muted);
-		text-underline-offset: 0.25em;
+	}
+
+	@media (min-width: 40rem) {
+		.answers {
+			grid-template-columns: 1fr 1fr;
+		}
+
+		.answer {
+			min-height: 6rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.answer {
+			animation: none;
+		}
 	}
 </style>

@@ -5,7 +5,6 @@ import {
 	type CatalogueRace,
 	DEFAULT_FILTERS,
 	formatDuration,
-	mostAccessible,
 	nextEvent,
 	parseFilters,
 	serializeFilters,
@@ -183,16 +182,5 @@ describe("formatDuration", () => {
 		expect(
 			formatDuration({ dureeMoyenneMin: 2880, dureeTexte: "2 jours" }),
 		).toBe("2 jours");
-	});
-});
-
-describe("mostAccessible", () => {
-	it("renvoie les courses les plus faciles, sans les notes à venir", () => {
-		expect(slugs(mostAccessible(races, 3, TODAY))).toEqual([
-			"strong",
-			"relais",
-			"doubles",
-		]);
-		expect(slugs(mostAccessible(races, 10, TODAY))).not.toContain("turf");
 	});
 });

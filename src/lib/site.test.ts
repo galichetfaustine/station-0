@@ -12,11 +12,11 @@ describe("SITE", () => {
 });
 
 describe("NAV", () => {
-	it("montre les pages qui existent : Courses, Quiz et WOD", () => {
-		expect(NAV.map((item) => item.label)).toEqual(["Courses", "Quiz", "WOD"]);
+	it("suit le parcours : Quiz, Courses, WOD", () => {
+		expect(NAV.map((item) => item.label)).toEqual(["Quiz", "Courses", "WOD"]);
 		expect(NAV.map((item) => item.path)).toEqual([
-			"/courses/",
 			"/quiz/",
+			"/courses/",
 			"/wod/",
 		]);
 	});

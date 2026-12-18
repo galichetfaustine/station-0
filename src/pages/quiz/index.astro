@@ -10,9 +10,10 @@ const base = import.meta.env.BASE_URL;
 const quizRaces = races.map((race) => toQuizFacts(race, baremeConfig));
 ---
 
-<BaseLayout title="Quiz" description="Sept questions pour trouver ta course hybride. Rien n'est enregistré.">
+<BaseLayout title="Quiz" screen description="Sept questions pour trouver ta course hybride. Rien n'est enregistré.">
 	<script is:inline>
 		(function () {
+			document.documentElement.dataset.js = "1";
 			var params = new URLSearchParams(location.search);
 			var keys = ["course", "force", "cardio", "gym", "format", "objectif", "zone"];
 			var complete = keys.every(function (key) {
@@ -22,10 +23,7 @@ const quizRaces = races.map((race) => toQuizFacts(race, baremeConfig));
 		})();
 	</script>
 	<div class="quiz-screen">
-		<h1>Quiz</h1>
-		<p class="intro">
-			Sept questions. Tes réponses restent dans l'adresse de la page, rien n'est enregistré.
-		</p>
+		<h1 class="visually-hidden">Quiz</h1>
 		<Quiz
 			client:load
 			action={withBase(base, "/quiz/")}
@@ -37,15 +35,3 @@ const quizRaces = races.map((race) => toQuizFacts(race, baremeConfig));
 		/>
 	</div>
 </BaseLayout>
-
-<style>
-	h1 {
-		font-size: clamp(2rem, 5vw, 2.75rem);
-	}
-
-	.intro {
-		max-width: 28rem;
-		margin-top: var(--space-3);
-		color: var(--color-text-muted);
-	}
-</style>
