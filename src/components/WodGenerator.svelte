@@ -18,6 +18,7 @@ import {
 	type WodAddressLocks,
 	type WodRaceOption,
 } from "../lib/wod-page";
+import WodTimer from "./WodTimer.svelte";
 
 interface Props {
 	exercises: Exercise[];
@@ -179,7 +180,7 @@ onMount(() => {
 		</div>
 	</fieldset>
 
-	<button class="button" type="submit" disabled={!ready}>
+	<button class={session ? "secondary" : "button"} type="submit" disabled={!ready}>
 		{seed ? "Relancer" : "Générer"}
 	</button>
 </form>
@@ -190,9 +191,10 @@ onMount(() => {
 	</p>
 {/if}
 
-{#if brief}
+{#if session && brief}
 	<section id="seance" aria-labelledby="seance-titre">
-		<h2 id="seance-titre" tabindex="-1">Séance</h2>
+		<h2 id="seance-titre" class="section-title alt" tabindex="-1">Séance</h2>
+		<WodTimer {session} />
 		<ul class="facts" aria-label="Réglages de la séance">
 			{#each brief.facts as fact (fact.label)}
 				<li><span>{fact.label}</span> {fact.value}</li>
@@ -274,16 +276,13 @@ onMount(() => {
 		color: var(--color-text-muted);
 	}
 
-	.button {
+	form > .button,
+	form > .secondary {
 		width: 100%;
 	}
 
 	.error {
 		margin: 0;
-	}
-
-	h2 {
-		font-size: clamp(2rem, 8vw, 3rem);
 	}
 
 	.facts {
@@ -333,9 +332,9 @@ onMount(() => {
 	.volume {
 		font-family: var(--font-title);
 		font-weight: 800;
-		font-size: clamp(2.5rem, 12vw, 4.5rem);
-		line-height: 0.9;
-		letter-spacing: 0.01em;
+		font-size: clamp(2.25rem, 10vw, 3.5rem);
+		line-height: 1;
+		letter-spacing: -0.04em;
 	}
 
 	.name {
@@ -356,7 +355,7 @@ onMount(() => {
 		min-width: var(--tap-min);
 		padding: var(--space-2) var(--space-4);
 		border: 1px solid var(--color-line);
-		border-radius: 999px;
+		border-radius: var(--radius-button);
 		background: transparent;
 		color: var(--color-text);
 		font: inherit;

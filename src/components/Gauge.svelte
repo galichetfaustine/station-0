@@ -51,13 +51,13 @@ function fill(step: number): "on" | "half" | "off" {
 	}
 
 	.dot.on {
-		background: var(--color-text);
-		border-color: var(--color-text);
+		background: var(--color-title-b);
+		border-color: var(--color-title-b);
 	}
 
 	.dot.half {
-		background: linear-gradient(90deg, var(--color-text) 50%, transparent 50%);
-		border-color: var(--color-text);
+		background: linear-gradient(90deg, var(--color-title-b) 50%, transparent 50%);
+		border-color: var(--color-title-b);
 	}
 
 	.value {

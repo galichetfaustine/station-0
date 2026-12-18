@@ -80,7 +80,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	<!-- 2. Pour qui ? et déroulé -->
 	<section aria-labelledby="pour-qui">
-		<h2 id="pour-qui">Pour qui ?</h2>
+		<h2 id="pour-qui" class="section-title">Pour qui ?</h2>
 		<p class="lead">{race.pourQui}</p>
 
 		<h3>Le déroulé</h3>
@@ -100,7 +100,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	<!-- 3. Les 4 catégories notées -->
 	<section aria-labelledby="difficulte">
-		<h2 id="difficulte">Difficulté</h2>
+		<h2 id="difficulte" class="section-title alt">Difficulté</h2>
 		<ul class="notes">
 			{
 				CATEGORIES.map((category) => {
@@ -124,12 +124,12 @@ const toCheck = needsCheck(eventFiles, race.slug);
 				</details>
 			</li>
 		</ul>
-		<p><a href={withBase(base, "/methode/")}>Comment on note</a></p>
+		<p><a class="arrow-link" href={withBase(base, "/methode/")}>Comment on note</a></p>
 	</section>
 
 	<!-- 4. Prochaines dates -->
 	<section aria-labelledby="dates" class="dates">
-		<h2 id="dates">Prochaines dates</h2>
+		<h2 id="dates" class="section-title">Prochaines dates</h2>
 		<ul class="events" data-max="3">
 			{
 				upcoming.map((event, index) => (
@@ -167,7 +167,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	<!-- 5. Site officiel et sources -->
 	<section aria-labelledby="sources">
-		<h2 id="sources">Site officiel et sources</h2>
+		<h2 id="sources" class="section-title alt">Site officiel et sources</h2>
 		<ul class="links">
 			<li><a href={race.siteOfficiel} target="_blank" rel="noopener">Site officiel : {siteName(race.siteOfficiel)}</a></li>
 			{
@@ -196,14 +196,12 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	<!-- 6 et 7. Lien vers le générateur pré-réglé, puis le quiz -->
 	<section aria-labelledby="ensuite" class="next">
-		<h2 id="ensuite">Et ensuite ?</h2>
+		<h2 id="ensuite" class="section-title">Et ensuite ?</h2>
 		<p>
-			<a class="wod-link" href={withBase(base, wodPresetPath(race.slug))}>
-				Essayer un WOD inspiré de cette course
-			</a>
+			<a class="arrow-link" href={withBase(base, wodPresetPath(race.slug))}>Essayer un WOD inspiré de cette course</a>
 		</p>
 		<p>
-			<a class="quiz-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? Fais le quiz</a>
+			<a class="arrow-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? <strong>Fais le quiz</strong></a>
 		</p>
 	</section>
 </BaseLayout>
@@ -265,6 +263,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	.global-label {
 		display: block;
+		margin-top: var(--space-2);
 		font-family: var(--font-text);
 		font-size: 0.875rem;
 		font-weight: 600;
@@ -303,10 +302,6 @@ const toCheck = needsCheck(eventFiles, race.slug);
 		border-bottom: 1px solid var(--color-line);
 	}
 
-	h2 {
-		font-size: 2rem;
-	}
-
 	h3 {
 		font-size: 1.25rem;
 		margin-top: var(--space-4);
@@ -334,9 +329,17 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	.notes {
 		display: grid;
-		gap: var(--space-3);
+		gap: 0;
+		max-width: 40rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
+		border-bottom: 1px solid var(--color-line);
+	}
+
+	.notes li {
+		padding-block: var(--space-3);
+		border-top: 1px solid var(--color-line);
 	}
 
 	summary {
@@ -376,8 +379,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 		border-bottom: 0;
 	}
 
-	.quiz-link,
-	.wod-link {
+	.next a {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--tap-min);
@@ -386,9 +388,12 @@ const toCheck = needsCheck(eventFiles, race.slug);
 
 	.events {
 		display: grid;
-		gap: var(--space-2);
+		gap: 0;
+		max-width: 40rem;
+		margin: 0;
 		padding: 0;
 		list-style: none;
+		border-bottom: 1px solid var(--color-line);
 	}
 
 	.events li {
@@ -396,10 +401,13 @@ const toCheck = needsCheck(eventFiles, race.slug);
 		grid-template-columns: 1fr auto;
 		gap: var(--space-1) var(--space-3);
 		align-items: center;
-		padding: var(--space-3);
-		border: 1px solid var(--color-line);
-		border-radius: var(--radius);
-		background: var(--color-surface);
+		padding-block: var(--space-3);
+		border-top: 1px solid var(--color-line);
+		background: transparent;
+	}
+
+	.events:empty {
+		border-bottom: 0;
 	}
 
 	.events li[hidden] {

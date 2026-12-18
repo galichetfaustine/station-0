@@ -188,7 +188,7 @@ test("en mode clair, le quiz reste un écran encre", async ({ page }) => {
 	await page.goto("quiz/");
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(11, 11, 15)",
+		"rgb(26, 26, 26)",
 	);
 	await expect(page.locator("body")).toHaveCSS("color", "rgb(255, 255, 255)");
 	await expect(page.locator(".site-header")).toHaveCSS(
@@ -205,21 +205,21 @@ test("en mode clair, le quiz reste un écran encre", async ({ page }) => {
 
 	await page.goto(reference);
 	const band = page.locator("header.band");
-	await expect(band).toHaveCSS("background-color", "rgb(61, 72, 255)");
+	await expect(band).toHaveCSS("background-color", "rgb(69, 82, 206)");
 	const name = band.getByRole("heading", { level: 2 });
 	await expect(name).toHaveCSS("color", "rgb(255, 255, 255)");
 	expect(
 		await name.evaluate((el) =>
 			Number.parseFloat(getComputedStyle(el).fontSize),
 		),
-	).toBeGreaterThanOrEqual(64);
+	).toBeGreaterThanOrEqual(50);
 	await expect(page.locator("main .button")).toHaveCount(1);
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 	await page.goto("courses/");
 	await expect(page.locator("body")).toHaveCSS(
 		"background-color",
-		"rgb(247, 246, 243)",
+		"rgb(26, 26, 26)",
 	);
 });
 

@@ -4,40 +4,43 @@
  */
 
 :root {
-	/* Palette du moodboard */
-	--color-ink: #0b0b0f;
-	--color-orange: #ff8a3d;
-	--color-lavender: #a99bff;
-	--color-cobalt: #3d48ff;
+	/* Palette : charbon, corail, cobalt (maquette du 18/12/2026) */
+	--color-ink: #1a1a1a;
+	--color-coral: #ef8a6e;
+	--color-cobalt: #4552ce;
+	/* Cobalt éclairci : le cobalt brut ne contraste pas assez en texte sur le charbon. */
+	--color-cobalt-light: #7f8cf7;
 	--color-white: #ffffff;
-	/* Titre posé sur la photo d'accueil. Le cobalt brut fait 3,3:1 sur l'encre. */
-	--color-headline: #6d7cff;
-	--color-on-ink: var(--color-white);
-	--color-on-ink-muted: #b3b3bf;
-	/* Surface et filet posés sur l'encre. Le mode clair ne les change pas :
-	   le quiz les reprend pour rester sombre (§9). */
-	--color-ink-surface: #17171f;
-	--color-ink-line: #6e6e7a;
+	--color-ink-surface: #242427;
+	--color-ink-line: #7c7c88;
 
-	/* Rôles : thème sombre par défaut (D9) */
+	/* Rôles : sombre uniquement (D9) */
 	--color-bg: var(--color-ink);
 	--color-surface: var(--color-ink-surface);
 	--color-text: var(--color-white);
-	--color-text-muted: #b3b3bf;
+	--color-text-muted: #bdbdc7;
 	--color-line: var(--color-ink-line);
-	--color-focus: var(--color-orange);
+	--color-focus: var(--color-coral);
 
-	/* Action (orange) et binôme (lavande) : toujours du texte encre dessus */
-	--color-action-bg: var(--color-orange);
-	--color-action-text: var(--color-ink);
-	--color-duo-bg: var(--color-lavender);
+	/* Titres : cobalt clair et corail, en alternance */
+	--color-title-a: var(--color-cobalt-light);
+	--color-title-b: var(--color-coral);
+
+	/* Action (cobalt, texte blanc) : un seul bouton plein par écran */
+	--color-action-bg: var(--color-cobalt);
+	--color-action-text: var(--color-white);
+	/* Temps qui défile dans le minuteur (corail, texte encre) */
+	--color-time-bg: var(--color-coral);
+	--color-time-text: var(--color-ink);
+	/* Binôme : cobalt clair, texte encre */
+	--color-duo-bg: var(--color-cobalt-light);
 	--color-duo-text: var(--color-ink);
-	/* Grands aplats cobalt : toujours du texte blanc dessus */
+	/* Grands aplats cobalt : texte blanc */
 	--color-band-bg: var(--color-cobalt);
 	--color-band-text: var(--color-white);
 
 	/* Typographie (D8), polices chargées par l'API Fonts d'Astro */
-	--font-title: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+	--font-title: var(--font-plus-jakarta-sans), system-ui, sans-serif;
 	--font-text: var(--font-inter), system-ui, sans-serif;
 
 	/* Mise en page */
@@ -47,23 +50,9 @@
 	--space-4: 1.5rem;
 	--space-5: 2.5rem;
 	--radius: 1rem;
+	--radius-button: 0.375rem;
 	--tap-min: 44px;
 	--content-max: 72rem;
 
 	color-scheme: dark;
-}
-
-/* Mode clair automatique si le téléphone est en mode clair (D9) */
-@media (prefers-color-scheme: light) {
-	:root {
-		--color-bg: #f7f6f3;
-		--color-surface: var(--color-white);
-		--color-text: var(--color-ink);
-		--color-text-muted: #4d4d59;
-		--color-line: #8a8a96;
-		/* L'orange sur fond clair ne contraste pas assez : le focus passe en cobalt. */
-		--color-focus: var(--color-cobalt);
-
-		color-scheme: light;
-	}
 }

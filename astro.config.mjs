@@ -15,9 +15,9 @@ export default defineConfig({
 	fonts: [
 		{
 			provider: fontProviders.fontsource(),
-			name: "Barlow Condensed",
-			cssVariable: "--font-barlow-condensed",
-			weights: ["800"],
+			name: "Plus Jakarta Sans",
+			cssVariable: "--font-plus-jakarta-sans",
+			weights: ["700", "800"],
 			styles: ["normal"],
 			subsets: ["latin"],
 			fallbacks: ["sans-serif"],
