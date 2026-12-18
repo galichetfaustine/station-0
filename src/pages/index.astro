@@ -144,8 +144,8 @@ function dots(note: number | null): Dot[] {
 				transparent 80%
 			),
 			var(--hero);
-		/* Les athlètes sont à droite de la photo : on les garde au cadre sur téléphone. */
-		background-position: center, center, 78% center;
+		/* Les athlètes sont à droite de la photo : on les garde au cadre, têtes comprises sur grand écran. */
+		background-position: center, center, 78% 15%;
 		background-size: cover;
 		color: var(--color-text);
 	}
