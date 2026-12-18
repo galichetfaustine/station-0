@@ -24,7 +24,7 @@ Le site est statique (Astro, `output: "static"`), sans serveur ni base de donné
 
 - `astro.config.mjs` garde `output: "static"` et passe `base` à `"/"`. `site` vaut `https://${VERCEL_PROJECT_PRODUCTION_URL}` quand cette variable existe au build, sinon `http://localhost:4321`. Aucun nom de domaine n'est écrit dans le dépôt.
 - Pas de serveur, pas de base de données, pas de nouveau paquet npm.
-- `deploy.yml` est supprimé. Un push sur `main` (fusion d'une Pull Request, ou commit de la collecte de nuit) suffit : Vercel reconstruit le site une fois le dépôt connecté.
+- `deploy.yml` est supprimé. Un push sur `main` (fusion d'une Pull Request, y compris celle de la collecte de nuit) suffit : Vercel reconstruit le site une fois le dépôt connecté.
 - `collect-dates.yml` ne relance plus de workflow de déploiement. La collecte de nuit reste sur GitHub Actions.
 - Le site en local est `http://localhost:4321/`.
 - Il reste à connecter le dépôt au compte Vercel de Faustine (import du dépôt, framework Astro). L'adresse publique sera celle que Vercel fournira. Le plan gratuit suffit.

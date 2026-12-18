@@ -1,7 +1,12 @@
 # Collecte de nuit des dates (US1.5, §6) : ATHX et Deadly Dozen.
-# Collecte, valide, applique le garde-fou, ouvre un ticket en cas d'anomalie et commite sur main.
-# Un push sur main suffit : Vercel reconstruit le site une fois le dépôt connecté.
-# Le robot (GitHub Actions) est autorisé à contourner la protection de main (décision D4) : il valide avant d'écrire.
+# Collecte, valide, applique le garde-fou, ouvre un ticket en cas d'anomalie, puis propose les dates
+# dans une Pull Request qui se fusionne toute seule quand la CI est verte (décision D4).
+# main reste protégée, même pour le robot. La fusion est un push sur main : deploy.yml publie alors le site.
+#
+# Deux réglages du dépôt sont nécessaires :
+# - le secret COLLECTE_TOKEN : un jeton à portée fine limité à ce dépôt (Contents et Pull requests en écriture).
+#   Le jeton fourni d'office par GitHub Actions ne suffit pas : la CI de sa PR attendrait une approbation à la main ;
+# - la fusion automatique autorisée (« Allow auto-merge »).
 name: Collecte des dates
 
 on:
@@ -9,8 +14,9 @@ on:
     - cron: "17 2 * * *" # 4 h 17 à Paris (heure d'été), 3 h 17 en hiver
   workflow_dispatch:
 
+# Droits du jeton fourni par GitHub Actions : lire le code et écrire les tickets, rien de plus.
 permissions:
-  contents: write
+  contents: read
   issues: write
 
 concurrency:
@@ -22,11 +28,16 @@ env:
 
 jobs:
   collecter:
-    name: Collecter et publier
+    name: Collecter et proposer
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      # Toujours partir de main, même si la collecte est lancée à la main depuis une autre branche :
+      # sinon la PR du robot emporterait aussi le code de cette branche.
       - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -70,14 +81,8 @@ jobs:
             fi
           done
 
-      - name: Enregistrer sur main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/events
-          if git diff --cached --quiet; then
-            echo "Aucun changement à enregistrer."
-            exit 0
-          fi
-          git commit -m "chore(dates): collecte du $(date -u +%F)"
-          git push
+      # Seule étape qui reçoit COLLECTE_TOKEN.
+      - name: Proposer les dates dans une Pull Request fusionnée automatiquement
+        env:
+          GH_TOKEN: ${{ secrets.COLLECTE_TOKEN }}
+        run: bash scripts/collect/open-pr.sh
