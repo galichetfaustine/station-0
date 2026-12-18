@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../../components/BaseLayout.astro";
+import Duel from "../../components/Duel.svelte";
+import { toCompareRace } from "../../lib/compare";
+import { todayInParis } from "../../lib/dates";
+import { baremeConfig, events, races } from "../../lib/races-data";
+
+const buildDate = todayInParis();
+const compared = races.map((race) =>
+	toCompareRace(race, baremeConfig, events, buildDate),
+);
+---
+
+<BaseLayout
+	title="Comparer"
+	description="Deux courses hybrides face à face : difficulté, durée, distance, formats et prochaine date."
+>
+	<h1>Le <span>duel.</span></h1>
+	<p class="intro">Deux courses, face à face. Touche une course pour en mettre une autre sur le ring.</p>
+	<Duel
+		client:load
+		races={compared}
+		base={import.meta.env.BASE_URL}
+		{buildDate}
+		fallback={{ a: "hyrox-open", b: "deka-fit" }}
+	/>
+</BaseLayout>
+
+<style>
+	h1 {
+		margin-bottom: var(--space-2);
+	}
+
+	h1 span {
+		color: var(--color-title-b);
+	}
+
+	.intro {
+		max-width: 36rem;
+		margin: 0 0 var(--space-4);
+		color: var(--color-text-muted);
+	}
+</style>
