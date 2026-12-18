@@ -61,6 +61,7 @@ Avant d'installer quoi que ce soit, vérifie la version actuelle et l'état de m
 | `npm run validate:data` | Valide tous les fichiers de `data/` |
 | `npm run check:deprecated` | Échoue si une dépendance directe est dépréciée |
 | `npm run notes` | Tableau des notes calculées des 11 courses |
+| `npm run share-cards` | Régénère les images de partage des courses (`public/og/`), à relancer si un nom, une note ou un format change |
 | `node scripts/collect/run.ts` | Collecte réelle des dates (réseau) ; les tests, eux, lisent `fixtures/collect/` |
 
 Avant chaque commit : `npm run format`, puis vérifie le **code de sortie** de `npm run lint`, `npm test` et `npm run test:e2e` (ne masque jamais leur sortie au point de rater un échec).

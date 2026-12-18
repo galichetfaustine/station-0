@@ -1,6 +1,7 @@
 ---
 import { Font } from "astro:assets";
 import { withBase } from "../lib/paths";
+import { absoluteUrl, canonicalUrl, DEFAULT_SHARE_IMAGE } from "../lib/seo";
 import { SITE } from "../lib/site";
 import SiteHeader from "./SiteHeader.astro";
 import "../styles/global.css";
@@ -11,10 +12,19 @@ interface Props {
 	description?: string;
 	/** L'accueil dessine son menu sur la photo. */
 	hideHeader?: boolean;
+	/** Image de partage (chemin depuis la racine du site) ; la photo d'accueil par défaut. */
+	shareImage?: { path: string; width: number; height: number; alt: string };
 }
 
-const { title, description = SITE.tagline, hideHeader = false } = Astro.props;
+const {
+	title,
+	description = SITE.tagline,
+	hideHeader = false,
+	shareImage = DEFAULT_SHARE_IMAGE,
+} = Astro.props;
 const fullTitle = title ? `${title} · ${SITE.name}` : SITE.name;
+// Adresse principale (US4.1), même quand la page est servie par la copie GitHub Pages.
+const canonical = canonicalUrl(Astro.url.pathname, import.meta.env.BASE_URL);
 const onHome = Astro.url.pathname === withBase(import.meta.env.BASE_URL, "/");
 ---
 
@@ -26,6 +36,19 @@ const onHome = Astro.url.pathname === withBase(import.meta.env.BASE_URL, "/");
 		<meta name="color-scheme" content="dark" />
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE.name} />
+		<meta property="og:locale" content="fr_FR" />
+		<meta property="og:title" content={fullTitle} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={absoluteUrl(shareImage.path)} />
+		<meta property="og:image:width" content={String(shareImage.width)} />
+		<meta property="og:image:height" content={String(shareImage.height)} />
+		<meta property="og:image:alt" content={shareImage.alt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<slot name="head" />
 		<Font cssVariable="--font-plus-jakarta-sans" preload />
 		<Font cssVariable="--font-inter" preload />
 	</head>

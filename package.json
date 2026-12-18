@@ -18,7 +18,8 @@
 		"check:deprecated": "node scripts/check-deprecated.ts",
 		"check:types": "astro check && svelte-check --tsconfig ./tsconfig.json --threshold error",
 		"validate:data": "node scripts/validate-data.ts",
-		"notes": "node scripts/print-notes.ts"
+		"notes": "node scripts/print-notes.ts",
+		"share-cards": "node scripts/share-cards.ts"
 	},
 	"dependencies": {
 		"@astrojs/svelte": "9.1.1",

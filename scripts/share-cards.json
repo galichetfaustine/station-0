@@ -1,0 +1,68 @@
+{
+	"athx": {
+		"nom": "ATHX Games",
+		"organisateur": "ATHX",
+		"note": "4",
+		"formats": ["Solo", "Duo"]
+	},
+	"deadly-dozen": {
+		"nom": "Deadly Dozen",
+		"organisateur": "Deadly Dozen",
+		"note": "3,5",
+		"formats": ["Solo", "Duo", "Relais"]
+	},
+	"deka-fit": {
+		"nom": "DEKA FIT",
+		"organisateur": "Spartan DEKA",
+		"note": "3",
+		"formats": ["Solo", "Duo", "Équipe"]
+	},
+	"deka-mile": {
+		"nom": "DEKA MILE",
+		"organisateur": "Spartan DEKA",
+		"note": "2,5",
+		"formats": ["Solo", "Duo"]
+	},
+	"deka-strong": {
+		"nom": "DEKA STRONG",
+		"organisateur": "Spartan DEKA",
+		"note": "2",
+		"formats": ["Solo", "Duo"]
+	},
+	"hybrid-games": {
+		"nom": "The Hybrid Games",
+		"organisateur": "The Hybrid Games",
+		"note": "4",
+		"formats": ["Solo", "Duo"]
+	},
+	"hyrox-doubles": {
+		"nom": "HYROX Doubles",
+		"organisateur": "HYROX",
+		"note": "3,5",
+		"formats": ["Duo"]
+	},
+	"hyrox-open": {
+		"nom": "HYROX Open solo",
+		"organisateur": "HYROX",
+		"note": "4",
+		"formats": ["Solo"]
+	},
+	"spartan-sprint": {
+		"nom": "Spartan Sprint",
+		"organisateur": "Spartan Race",
+		"note": "4",
+		"formats": ["Solo", "Équipe"]
+	},
+	"turf-games": {
+		"nom": "Turf Games",
+		"organisateur": "Turf Games",
+		"note": null,
+		"formats": ["Équipe"]
+	},
+	"xenom": {
+		"nom": "XENOM",
+		"organisateur": "XENOM",
+		"note": null,
+		"formats": ["Solo", "Duo"]
+	}
+}

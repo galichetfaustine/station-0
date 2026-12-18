@@ -26,6 +26,15 @@ import {
 } from "../../lib/race-page";
 import { baremeConfig, eventFiles, events, races } from "../../lib/races-data";
 import type { Race } from "../../lib/schemas";
+import {
+	jsonLdScript,
+	raceDescription,
+	raceEventsJsonLd,
+	SHARE_CARD_SIZE,
+	shareCardAlt,
+	shareCardContent,
+	shareImagePath,
+} from "../../lib/seo";
 import { wodPresetPath } from "../../lib/wod-page";
 
 export function getStaticPaths() {
@@ -48,12 +57,22 @@ const { categories, globale } = computeNotes(
 const base = import.meta.env.BASE_URL;
 const pendingNote = "Note à venir — règlement non public";
 // Jusqu'à 6 dates sont envoyées : le navigateur retire les dates passées depuis le build et garde les 3 premières.
-const upcoming = upcomingEvents(events, race.slug, todayInParis()).slice(0, 6);
+const allUpcoming = upcomingEvents(events, race.slug, todayInParis());
+const upcoming = allUpcoming.slice(0, 6);
 const checkedOn = lastChecked(eventFiles, race.slug);
 const toCheck = needsCheck(eventFiles, race.slug);
+// Référencement (US4.1) : description, image de partage et une balise Event par date à venir.
+const card = shareCardContent(race, baremeConfig);
+const shareImage = {
+	path: shareImagePath(race.slug),
+	...SHARE_CARD_SIZE,
+	alt: shareCardAlt(card),
+};
+const eventsJsonLd = raceEventsJsonLd(race, allUpcoming);
 ---
 
-<BaseLayout title={race.nom} description={race.pourQui}>
+<BaseLayout title={race.nom} description={raceDescription(race, card.note)} shareImage={shareImage}>
+	{eventsJsonLd.length > 0 && <script is:inline slot="head" type="application/ld+json" set:html={jsonLdScript(eventsJsonLd)} />}
 	<!-- 1. En-tête -->
 	<header class="band hero">
 		<p class="organizer">{race.organisateur}</p>
