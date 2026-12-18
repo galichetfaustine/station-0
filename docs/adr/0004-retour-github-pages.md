@@ -26,3 +26,11 @@ Faustine n'a plus accès au compte Vercel relié au dépôt. Elle ne peut ni ouv
 - Les aperçus se regardent en local (`npm run dev`).
 - L'ancien site `station-0.vercel.app` reste en ligne et se met encore à jour tant que l'application Vercel est reliée au dépôt. La détacher se fait dans les réglages GitHub de Faustine, sans compte Vercel.
 - L'hébergeur à citer dans les mentions légales (US4.4) est GitHub.
+
+## Complément du 18/12/2026 : adresse principale
+
+Faustine garde **`https://station-0.vercel.app`** comme adresse principale ; GitHub Pages devient une **copie de secours**. Les deux se publient à chaque fusion sur `main` (Vercel tant que son application reste reliée au dépôt, GitHub Pages par `deploy.yml`).
+
+- L'adresse principale est écrite une seule fois : `SITE.url` dans `src/lib/site.ts`.
+- `SITE_URL` et `SITE_BASE` ne servent plus qu'à construire les liens internes (`withBase()`) de chaque copie.
+- L'adresse canonique, le plan du site, `robots.txt`, les images de partage et les balises `Event` pointent toujours vers l'adresse principale (US4.1), pour que les moteurs de recherche ne voient pas deux sites en double.

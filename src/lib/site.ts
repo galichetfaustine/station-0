@@ -4,6 +4,11 @@ export const SITE = {
 	tagline:
 		"Trouve ta première course hybride, et commence à t'y préparer aujourd'hui.",
 	lang: "fr",
+	/**
+	 * Adresse principale (US4.1) : canonique, plan du site et images de partage pointent ici,
+	 * y compris sur la copie de secours GitHub Pages. Sans barre finale.
+	 */
+	url: "https://station-0.vercel.app",
 } as const;
 
 /** Entrées de la navigation. Le WOD y est depuis que la page du générateur existe (US3.3). */

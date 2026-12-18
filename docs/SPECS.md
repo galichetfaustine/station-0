@@ -44,7 +44,7 @@ Neuf choix restent ouverts. Pour chacun, je recommande une option et tu passes l
 | --- | --- | --- | --- | --- |
 | D1 | Nom du site | **Station 0 : la station d'avant la première, le point de départ de toute course hybride**. | Un autre nom ; seul le logo et les métadonnées changent. | Modifié |
 | D2 | Framework des parties interactives (quiz, WOD, minuteur) | **Svelte 5** : environ 10 fois moins de JavaScript envoyé que React sur un petit site, syntaxe proche du HTML, plus facile à relire pour toi. | **React 19** : plus de ressources en ligne et compétence très demandée en alternance, mais un runtime d'environ 45 Ko à charger. | Validé |
-| D3 | Hébergement | **GitHub Pages** (gratuit), servi dans `/station-0`. **GitHub Actions** fait la CI, le déploiement et la collecte des dates. | **Vercel** ou **Cloudflare** : aperçu par Pull Request, mais un compte de plus. | Modifié (2026-12-18) : retour sur GitHub Pages, ADR 0004 |
+| D3 | Hébergement | **GitHub Pages** (gratuit), servi dans `/station-0`. **GitHub Actions** fait la CI, le déploiement et la collecte des dates. | **Vercel** ou **Cloudflare** : aperçu par Pull Request, mais un compte de plus. | Modifié (2026-12-18) : retour sur GitHub Pages, ADR 0004. Adresse principale `https://station-0.vercel.app` (`SITE.url`), GitHub Pages en copie de secours |
 | D4 | Mise à jour des dates | **Commit automatique** quand les données passent la validation ; Pull Request à relire seulement en cas d'anomalie. | Pull Request systématique : plus sûr, mais demande ton intervention à chaque changement. | Validé |
 | D5 | Spartan Sprint (course à obstacles 5 km) | **Ne pas l'inclure en V1** : ce n'est pas une course fitness hybride et ça brouille les recommandations du quiz. | L'ajouter comme 11e course « cousine », marquée à part. | Modifié : incluse comme 11e course « cousine » |
 | D6 | Mode du générateur de WOD | **Tout aléatoire en 1 clic**, avec des verrous optionnels (course, niveau, matériel, format). Le time cap (15 ou 20 min) est la seule contrainte toujours respectée. | Formulaire obligatoire avant de générer. | Validé |
@@ -196,7 +196,7 @@ Détail, citations des conditions d'utilisation et exemples de données dans `do
 - Chaque passage enregistre sa date de vérification, affichée sur la fiche. Cette écriture quotidienne garde aussi le dépôt actif : GitHub désactive les tâches planifiées d'un dépôt public après 60 jours sans activité.
 - Côté navigateur, un petit script masque une date déjà passée, au cas où la dernière reconstruction aurait échoué.
 - **Commit du robot (D4)** : le robot de collecte est autorisé à contourner la protection de `main`, puisqu'il valide ses données avant d'écrire. Si ce n'est pas possible sur un dépôt personnel, il ouvre une PR fusionnée automatiquement quand la CI est verte.
-- **Rappel mensuel** : un ticket GitHub est ouvert automatiquement chaque mois pour revoir les dates saisies à la main (9 courses sur 11).
+- **Rappel mensuel** : un ticket GitHub est ouvert automatiquement chaque mois pour revoir les dates saisies à la main (9 courses sur 11). À cette revue, on efface les événements dont le dernier jour est passé (ceux en cours restent) et on ne met `verifieLe` à jour que si les dates ont été revérifiées sur le site de l'organisateur. Pour DEKA, faute de date en France, on saisit celles des pays proches de la zone (§2).
 - **Mise en œuvre (US1.5)** : `collect-dates.yml` tourne chaque nuit à 2 h 17 UTC ; collecteurs `scripts/collect/athx.ts` (1 requête : la liste JSON de `/events`) et `scripts/collect/deadly-dozen.ts` (1 requête par pays de la zone, espacées de 3 s ; seuls les événements nommés « Deadly Dozen <ville> », c'est-à-dire les Track Races, sont retenus). Les villes sont écrites en français (« Londres », « Cologne »). Une source en anomalie garde ses dates avec le marqueur `aVerifier` (fiche : « Dates à vérifier ») et un ticket `collecte` est ouvert ou complété. Le rappel mensuel (`rappel-dates.yml`) ouvre un ticket `rappel` le 1er du mois.
 
 ## 7. F2 — Quiz d'orientation
@@ -439,7 +439,7 @@ Le site est statique : des pages HTML générées à l'avance, avec du JavaScrip
 | Runtime | **Node.js 26** (LTS le 28/10/2026, fin de vie avril 2029), fixé dans `.nvmrc` et `engines` | Astro 7 exige Node 22.23 minimum ; on vise la LTS avec la fin de vie la plus lointaine. |
 | Tests | **Vitest** (logique), **Playwright** (parcours), **axe-core** (accessibilité) | Les règles du quiz et du générateur sont du code pur, faciles à tester. |
 | Qualité | **Biome** (lint et formatage en un outil, hors fichiers Markdown) | Un seul outil au lieu de deux ; activement maintenu (vérifié au Lot 0). |
-| Hébergement et automatisation | **GitHub Pages** pour l'hébergement, **GitHub Actions** pour la CI, le déploiement et la collecte (D3) | Un seul compte. Un push sur `main` publie le site. |
+| Hébergement et automatisation | **Vercel** (adresse principale) et **GitHub Pages** (copie de secours) pour l'hébergement, **GitHub Actions** pour la CI, le déploiement et la collecte (D3) | Un push sur `main` publie les deux. |
 | Mises à jour | **Dependabot** | Propose chaque semaine les mises à jour de dépendances, testées par la CI. |
 
 ### Architecture du dépôt
@@ -548,6 +548,9 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
 ### Lot 4 — Finitions (taille M)
 
 - **US4.1 Référencement.** Titres et descriptions par page, plan du site, image de partage par course, balises schema.org `Event` sur les dates.
+  - Toutes les adresses absolues (canonique, plan du site, `robots.txt`, image de partage, `Event`) partent de l'adresse principale `SITE.url` (`src/lib/site.ts`), y compris sur la copie GitHub Pages.
+  - Fiche : description = « <nom> : difficulté <note>/5. » suivie de « Pour qui » ; une balise `Event` par date à venir (fenêtre de 18 mois).
+  - Image de partage d'une course : 1200 × 630, nom, organisateur, formats et note globale ; générée par `npm run share-cards` et commitée dans `public/og/`. Un test signale une image qui n'est plus à jour. Les autres pages partagent la photo d'accueil.
 - **US4.2 Accessibilité.** Audit complet : 0 erreur axe, parcours au clavier, quiz et minuteur testés au lecteur d'écran.
 - **US4.3 Performance.** Lighthouse mobile ≥ 95 en performance et accessibilité sur chaque type de page.
 - **US4.4 Légal.** Mentions légales (éditeur et hébergeur, obligatoires en France) et page sources.

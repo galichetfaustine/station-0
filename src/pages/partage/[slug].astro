@@ -1,0 +1,178 @@
+---
+// Image de partage d'une course (US4.1), 1200 × 630 px, photographiée par scripts/share-cards.ts.
+// La page n'existe que pendant ce script (STATION0_SHARE_CARDS=1) : jamais sur le site publié.
+import { Font } from "astro:assets";
+import { baremeConfig, races } from "../../lib/races-data";
+import type { Race } from "../../lib/schemas";
+import { SHARE_CARD_SIZE, shareCardContent } from "../../lib/seo";
+import { SITE } from "../../lib/site";
+import "../../styles/global.css";
+
+export function getStaticPaths() {
+	if (process.env.STATION0_SHARE_CARDS !== "1") return [];
+	return races.map((race) => ({
+		params: { slug: race.slug },
+		props: { race },
+	}));
+}
+
+interface Props {
+	race: Race;
+}
+
+const { race } = Astro.props;
+const card = shareCardContent(race, baremeConfig);
+const cut = SITE.name.lastIndexOf(" ");
+const { width, height } = SHARE_CARD_SIZE;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="robots" content="noindex" />
+		<title>{race.nom} · image de partage</title>
+		<Font cssVariable="--font-plus-jakarta-sans" preload />
+		<Font cssVariable="--font-inter" preload />
+	</head>
+	<body>
+		<div class="card" data-card={JSON.stringify(card)} style={`width:${width}px;height:${height}px`}>
+			<div class="main">
+				<p class="logo">{SITE.name.slice(0, cut)} <span>{SITE.name.slice(cut + 1)}</span></p>
+				<div>
+					<p class="organizer">{card.organisateur}</p>
+					<p class="name">{card.nom}</p>
+					<ul class="formats">
+						{card.formats.map((format) => <li class={format === "Solo" ? "solo" : "duo"}>{format}</li>)}
+					</ul>
+				</div>
+			</div>
+			<div class="note">
+				{
+					card.note === null ? (
+						<p class="pending">Note à venir</p>
+					) : (
+						<p class="value">
+							{card.note}
+							<span>/5</span>
+						</p>
+					)
+				}
+				<p class="label">{card.note === null ? "règlement non public" : "difficulté globale"}</p>
+			</div>
+		</div>
+	</body>
+</html>
+
+<style>
+	body {
+		margin: 0;
+		background: var(--color-bg);
+	}
+
+	.card {
+		display: grid;
+		grid-template-columns: 1fr 22rem;
+		overflow: hidden;
+		background: var(--color-bg);
+		color: var(--color-text);
+	}
+
+	.main {
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 4rem 4.5rem;
+	}
+
+	p {
+		margin: 0;
+	}
+
+	.logo {
+		font-family: var(--font-title);
+		font-size: 2.5rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+
+		& span {
+			color: var(--color-title-b);
+		}
+	}
+
+	.organizer {
+		color: var(--color-text-muted);
+		font-family: var(--font-text);
+		font-size: 1.75rem;
+		font-weight: 600;
+	}
+
+	.name {
+		margin-top: 0.5rem;
+		font-family: var(--font-title);
+		font-size: 5.25rem;
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.04em;
+	}
+
+	.formats {
+		display: flex;
+		gap: 0.75rem;
+		margin: 2rem 0 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-text);
+		font-size: 1.5rem;
+		font-weight: 700;
+
+		& li {
+			padding: 0.4rem 1.1rem;
+			border-radius: var(--radius-button);
+		}
+
+		& .solo {
+			border: 2px solid var(--color-text);
+		}
+
+		& .duo {
+			background: var(--color-duo-bg);
+			color: var(--color-duo-text);
+		}
+	}
+
+	.note {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		background: var(--color-band-bg);
+		color: var(--color-band-text);
+		text-align: center;
+	}
+
+	.value {
+		font-family: var(--font-title);
+		font-size: 8.5rem;
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.04em;
+
+		& span {
+			font-size: 3.5rem;
+		}
+	}
+
+	.pending {
+		font-family: var(--font-title);
+		font-size: 3rem;
+		font-weight: 800;
+	}
+
+	.label {
+		margin-top: 1rem;
+		font-family: var(--font-text);
+		font-size: 1.6rem;
+		font-weight: 600;
+	}
+</style>
