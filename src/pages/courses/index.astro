@@ -21,6 +21,9 @@ const base = import.meta.env.BASE_URL;
 	<p>
 		<a class="method arrow-link" href={withBase(base, "/methode/")}>Comment on note</a>
 	</p>
+	<p>
+		<a class="method arrow-link" href={withBase(base, "/comparer/")}>Comparer deux courses</a>
+	</p>
 	<Catalogue client:load races={catalogue} base={base} buildDate={buildDate} />
 </BaseLayout>
 

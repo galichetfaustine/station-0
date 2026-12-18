@@ -152,8 +152,13 @@ test("l'adresse du résultat redonne Deadly Dozen, l'alternative et le lien WOD"
 
 	await page.getByRole("link", { name: "WOD pour progresser" }).click();
 	await expect(page).toHaveURL(/\/wod\/\?course=deadly-dozen$/);
-	await expect(page.getByLabel("Course")).toHaveValue("deadly-dozen");
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("WOD");
+	await expect(page.locator("[data-reel=course]")).toContainText(
+		"Deadly Dozen",
+	);
+	await expect(page.locator("[data-reel=course]")).toContainText("Gardé");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+		"Tire ton WOD.",
+	);
 	await expect(
 		page.getByRole("navigation").getByRole("link", { name: "WOD" }),
 	).toHaveAttribute("aria-current", "page");

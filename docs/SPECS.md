@@ -356,12 +356,17 @@ Le tableau et les cinq règles ci-dessus restent la référence. Ces précisions
 - **Échauffement.** 5 min, hors time cap. Ses exercices ne sont pas listés : la spec n'en donne pas.
 - **Échec.** Si aucune sélection ne respecte ces règles, le générateur ne renvoie pas de séance.
 
-### Page (US3.3)
+### Page (US3.3, US3.6)
 
-La page `/wod` remplace « Bientôt disponible ». Le WOD est dans la navigation.
+La page `/wod` est une **machine à tirer les séances**, pas un formulaire. Le WOD est dans la navigation.
 
-- Un bouton « Générer ». Une fois la séance affichée, il devient « Relancer » : nouvelle graine, mêmes verrous.
-- Verrous optionnels : durée (15 ou 20 min), course (une des 11, ou Mix), niveau, matériel, format. « Au hasard » veut dire pas verrouillé. Le niveau n'est pas tiré : le sélecteur vaut Débutant tant qu'on n'en choisit pas un autre.
+- Le niveau se choisit en un tap : Débutant, Intermédiaire, Confirmé (une, deux ou trois flammes). Il n'est pas tiré : sans choix, c'est Débutant.
+- Quatre cases : Course, Format, Matériel, Durée. Avant le premier tirage, elles montrent « ? ». « Tirer ma séance » les fait tourner environ une seconde, puis elles s'arrêtent sur le résultat. Ensuite, le bouton devient « Relancer la machine » : nouvelle graine, mêmes cases gardées.
+- « Garder » fige la valeur tirée. Toucher une case permet aussi de choisir une valeur précise, ou « Surprise » pour la laisser à la machine. Une case gardée est en corail et dit « Gardé ».
+- Si une graine ne donne aucune séance, la machine en essaie d'autres (25 au plus) avant d'afficher un message.
+- Les exercices sont des cartes corail et cobalt, chacun une seule fois, avec le volume en grand. La consigne est derrière « Comment faire ».
+- À la fin du minuteur : « Bravo, c'est fait ! », avec les tours comptés. « Défie un ami » envoie un message et le lien de la même séance (partage du téléphone, sinon copie).
+- Pas de score gardé, pas de classement : rien n'est enregistré. Si le téléphone demande moins d'animations, rien ne tourne.
 - L'adresse ne contient un verrou que s'il est posé :
   - `graine` : lettres minuscules et chiffres, de 8 à 64 caractères. Présente, la séance s'affiche tout de suite. Absente, la page attend le clic.
   - `cap` : `15` ou `20`.
@@ -369,7 +374,7 @@ La page `/wod` remplace « Bientôt disponible ». Le WOD est dans la navigation
   - `niveau` : `intermediaire` ou `confirme`. Absent, ou `debutant` : débutant.
   - `materiel` : `aucun`, `halteresKettlebell` ou `salleComplete`.
   - `format` : `amrap`, `emom`, `forTime` ou `intervalles`.
-- La même adresse redonne la même séance. Le lien affiché sous la séance est cette adresse. Rien n'est enregistré. Une nouvelle graine vient de `crypto.getRandomValues`, pas de `Math.random()`.
+- La même adresse redonne la même séance. « Défie un ami » envoie cette adresse. Rien n'est enregistré. Une nouvelle graine vient de `crypto.getRandomValues`, pas de `Math.random()`.
 
 ### Minuteur intégré
 
@@ -387,7 +392,7 @@ Le minuteur est sur la page de la séance. Il dure `sessionSeconds`, la durée d
 - Décompte de 10 s. Bip à 3, à 2, à 1 et au départ. EMOM : bip en plus à chaque minute. Intervalles : bip au passage entre travail et repos. AMRAP et For Time bipent au départ et à la fin.
 - Pause et reprise : le temps passé en pause ne compte pas. Le compteur de tours n'augmente qu'au tap, il ne se déduit pas.
 - Si l'onglet ralentit ou si l'écran se verrouille, au retour on relit l'horloge. Un seul bip est joué, le dernier. L'écran reste allumé pendant la séance, pause comprise (Wake Lock), puis le téléphone peut se rendormir à la fin.
-- Une seule action pleine : « Lancer », qui devient « Pause », « Reprendre », puis « Recommencer ». « Relancer » passe en bouton discret dès que la séance est affichée. Les chiffres sont en encre sur un fond corail, la couleur du temps qui défile (§9).
+- Une seule action pleine : « Lancer », qui devient « Pause », « Reprendre », puis « Recommencer ». « Relancer la machine » passe en bouton discret dès que la séance est affichée. Les chiffres sont en encre sur un fond corail, la couleur du temps qui défile (§9).
 
 ## 9. Direction artistique
 
@@ -406,7 +411,7 @@ La DA suit la maquette fournie par Faustine le 18/12/2026 : fond charbon, photos
 - Titres en Plus Jakarta Sans, en minuscules, lettres serrées (D8). Les titres de section alternent cobalt clair et corail, suivis d'un trait qui s'efface.
 - Gros chiffres comme élément graphique : notes /5, distances, minuteur.
 - Boutons peu arrondis (6 px), jamais en pilule. Liens secondaires isolés : sans soulignement, avec une flèche corail ; soulignés au survol.
-- Accueil : photo plein cadre d'un sled et de kettlebells dans une salle vide, noir et blanc avec seulement le matériel en corail et cobalt ; texte en bas à gauche. Pas de personne sur la photo. L'image est décorative et générée pour le site, sans marque : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois tuiles corail et cobalt avec des lignes en vague.
+- Accueil : photo plein cadre d'un sled et de kettlebells dans une salle vide, noir et blanc avec seulement le matériel en corail et cobalt ; texte en bas à gauche. Pas de personne sur la photo. L'image est décorative et générée pour le site, sans marque : on peut la remplacer par un autre fichier du même nom. « Par où commencer » : trois photos de course avec un bandeau corail ou cobalt.
 - Le site entier reste sombre, même si le téléphone est en mode clair. Catalogue et fiches gardent des listes en lignes. Beaucoup d'air, une seule action pleine (cobalt) par écran.
 - Jauges de difficulté en segments (5 pastilles), lisibles en un coup d'œil.
 
@@ -511,6 +516,8 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
 - **US1.6** En tant que mainteneuse, je veux corriger une date à la main afin de ne pas dépendre du collecteur.
   - Une entrée de `events-manual/` remplace la donnée collectée au prochain build.
 - **US1.7** Page d'accueil : la promesse et l'entrée vers le catalogue.
+- **US1.9** Comparateur « Le duel » (`/comparer/`) : deux courses face à face, choisies d'un tap parmi leurs photos. Barres opposées pour la note globale et les 4 catégories, puis durée, distance à courir, nombre d'épreuves, formats et prochaine date. Le verdict dit seulement laquelle est la plus accessible (note globale la plus basse), jamais laquelle est « meilleure ». Adresse `?a={slug}&b={slug}`. Accès depuis le catalogue et chaque fiche, pas depuis le menu.
+- **US1.10** Une photo par course (matériel emblématique, sans personne ni marque, noir et blanc avec corail et cobalt), sur l'accueil, le catalogue, les fiches et le duel. Sans photo, des vagues. Manquent Spartan Sprint, Turf Games et XENOM.
 - **US1.8** Section « Le concept » sur l'accueil, entre la photo et « Par où commencer » : ce qu'est une course hybride, pourquoi le nom Station 0, puis les trois parcours du §2 en liens simples (Compare, Choisis, Essaie), sans deuxième bouton plein.
 
 ### Lot 2 — Quiz (taille M)
@@ -531,6 +538,7 @@ Cinq lots livrés dans l'ordre 0 → 1 → 2 → 3 → 4. Le Lot 1 est un site u
   - Sur 1 000 graines testées : time cap toujours respecté, au moins un exercice cardio et un de force, matériel respecté.
 - **US3.3** En tant que pratiquant, je veux un WOD en 1 clic afin de m'entraîner sans réfléchir.
   - Bouton unique, verrous optionnels, « Relancer », lien de partage.
+- **US3.6** La page WOD ressemble à un jeu : machine à tirer, cases à garder, cartes, fin de séance fêtée, défi à un ami.
 - **US3.4** En tant que pratiquant en salle, je veux un minuteur adapté au format afin de suivre ma séance téléphone posé.
   - 4 modes, décompte de 10 s, pause, compteur de tours, bips, vibration si possible, écran maintenu allumé.
   - Dérive inférieure à 1 s sur 20 min.

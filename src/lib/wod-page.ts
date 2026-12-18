@@ -58,9 +58,17 @@ export const FORMAT_LABEL: Record<WodFormat, string> = {
 };
 
 export const EQUIPMENT_LABEL: Record<Exercise["materiel"], string> = {
-	aucun: "Aucun",
+	aucun: "Sans matériel",
 	halteresKettlebell: "Haltères ou kettlebell",
 	salleComplete: "Salle complète",
+};
+
+/** Le format expliqué en quelques mots, sans jargon. */
+export const FORMAT_HINT: Record<WodFormat, string> = {
+	amrap: "Un max de tours",
+	emom: "Un exercice par minute",
+	forTime: "Le plus vite possible",
+	intervalles: "Effort, repos, on répète",
 };
 
 export interface WodFact {
@@ -236,26 +244,28 @@ function stepsFor(
 	session: WodSession,
 	consignes: ReadonlyMap<string, string>,
 ): WodStep[] {
-	const counted = session.format === "emom" || session.format === "intervalles";
-	const count = counted
-		? (session.stations ?? session.exercises.length)
-		: session.exercises.length;
-	const steps: WodStep[] = [];
-	for (let index = 0; index < count; index++) {
-		const exercise: WodExercise | undefined =
-			session.exercises[index % session.exercises.length];
-		if (!exercise) continue;
-		let label = `${index + 1}`;
-		if (session.format === "emom") label = `Minute ${index + 1}`;
-		if (session.format === "intervalles") label = `Tour ${index + 1}`;
-		steps.push({
-			label,
-			nom: exercise.nom,
-			volume: formatVolume(exercise.volume, exercise.unite),
-			consigne: consignes.get(exercise.id) ?? null,
-		});
-	}
-	return steps;
+	// Chaque exercice une seule fois : le minuteur dit lequel faire et quand.
+	return session.exercises.map((exercise: WodExercise, index) => ({
+		label: `${index + 1}`,
+		nom: exercise.nom,
+		volume: formatVolume(exercise.volume, exercise.unite),
+		consigne: consignes.get(exercise.id) ?? null,
+	}));
+}
+
+/** Message envoyé avec « Défie un ami ». Les tours comptés sont repris s'il y en a. */
+export function challengeText(
+	session: WodSession,
+	races: readonly WodRaceOption[],
+	rounds: number,
+): string {
+	const inspiration =
+		session.race === MIX
+			? "toutes courses mélangées"
+			: `inspiré de ${raceLabel(session.race, races)}`;
+	const score =
+		rounds > 0 ? ` J'ai fait ${rounds} ${rounds > 1 ? "tours" : "tour"}.` : "";
+	return `Je te défie : ${FORMAT_LABEL[session.format]} de ${session.timeCapMin} min, ${inspiration}.${score} À toi !`;
 }
 
 /** Textes de la séance affichée. Les consignes viennent de la banque, par identifiant. */

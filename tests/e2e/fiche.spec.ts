@@ -49,7 +49,8 @@ test("le lien WOD de la fiche verrouille cette course", async ({ page }) => {
 		.getByRole("link", { name: "Essayer un WOD inspiré de cette course" })
 		.click();
 	await expect(page).toHaveURL(/\/wod\/\?course=deka-mile$/);
-	await expect(page.getByLabel("Course")).toHaveValue("deka-mile");
+	await expect(page.locator("[data-reel=course]")).toContainText("DEKA MILE");
+	await expect(page.locator("[data-reel=course]")).toContainText("Gardé");
 	await expect(page.getByRole("heading", { name: "Séance" })).toHaveCount(0);
 });
 

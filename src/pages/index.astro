@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../components/BaseLayout.astro";
+import RacePhoto from "../components/RacePhoto.svelte";
 import SiteHeader from "../components/SiteHeader.astro";
 import { formatNote } from "../lib/bareme";
 import { mostAccessible, toCatalogueRace } from "../lib/catalogue";
@@ -91,13 +92,8 @@ function dots(note: number | null): Dot[] {
 				starters.map((race) => (
 					<li>
 						<a href={withBase(base, `/courses/${race.slug}/`)}>
+							<RacePhoto slug={race.slug} {base} />
 							<span class="tile">
-								{/* Les vagues de la maquette : décor seulement. */}
-								<svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
-									<path d="M0 70 C 60 20, 110 25, 160 62 S 260 95, 300 48" />
-									<path d="M0 84 C 70 48, 120 44, 170 74 S 262 92, 300 66" />
-									<path d="M0 98 C 70 80, 130 70, 180 86 S 265 92, 300 84" />
-								</svg>
 								<span class="note">
 									{formatNote(race.noteGlobale)}
 									<span class="max">/5</span>
@@ -317,7 +313,7 @@ function dots(note: number | null): Dot[] {
 		padding-top: var(--space-5);
 	}
 
-	/* Tuiles corail et cobalt, en alternance, comme la collection de la maquette. */
+	/* Photo et bandeau corail ou cobalt, en alternance, comme la collection de la maquette. */
 	.starters {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
@@ -340,14 +336,12 @@ function dots(note: number | null): Dot[] {
 	.tile {
 		--tile-bg: var(--color-time-bg);
 		--tile-text: var(--color-time-text);
-		--tile-wave: var(--color-band-bg);
 		position: relative;
 		display: flex;
-		flex-direction: column;
+		align-items: center;
 		justify-content: space-between;
-		min-height: 13rem;
-		padding: var(--space-3);
-		overflow: hidden;
+		margin-top: calc(-1 * var(--space-2));
+		padding: var(--space-2) var(--space-3);
 		background: var(--tile-bg);
 		color: var(--tile-text);
 	}
@@ -355,21 +349,6 @@ function dots(note: number | null): Dot[] {
 	.starters li:nth-child(even) .tile {
 		--tile-bg: var(--color-band-bg);
 		--tile-text: var(--color-band-text);
-		--tile-wave: var(--color-time-bg);
-	}
-
-	.tile svg {
-		position: absolute;
-		inset: 34% 0 auto;
-		width: 100%;
-		height: 46%;
-		fill: none;
-		stroke: var(--tile-wave);
-		stroke-width: 3;
-	}
-
-	.tile path {
-		vector-effect: non-scaling-stroke;
 	}
 
 	.name {
@@ -382,7 +361,7 @@ function dots(note: number | null): Dot[] {
 	.note {
 		position: relative;
 		font-family: var(--font-title);
-		font-size: 3.5rem;
+		font-size: 2.25rem;
 		font-weight: 800;
 		line-height: 1;
 		letter-spacing: -0.04em;

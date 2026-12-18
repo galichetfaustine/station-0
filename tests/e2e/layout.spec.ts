@@ -68,7 +68,9 @@ test("l'en-tête ne montre que les pages existantes et signale la page en cours"
 
 	await nav.getByRole("link", { name: "WOD" }).click();
 	await expect(page).toHaveURL(/\/wod\/$/);
-	await expect(page.getByRole("heading", { level: 1 })).toHaveText("WOD");
+	await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+		"Tire ton WOD.",
+	);
 	await expect(nav.getByRole("link", { name: "WOD" })).toHaveAttribute(
 		"aria-current",
 		"page",
