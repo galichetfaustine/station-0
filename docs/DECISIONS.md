@@ -83,6 +83,7 @@ Chaque décision prise en route est notée ici (date, décision, raison) et repo
 | 2026-12-18 | **Section « Le concept »** sur l'accueil (US1.8) : « la station d'avant la première », l'idée du nom (D1), avec un tracé 0, 1, 2, 3 et les trois parcours du §2. | Demande de Faustine. Les liens restent du texte : une seule action pleine par écran. |
 | 2026-12-18 | **Retour de l'hébergement sur GitHub Pages** : `https://galichetfaustine.github.io/station-0/`. `deploy.yml` rétabli. ADR 0004 ; D3 modifiée, remplace la décision du 2026-11-20. | Faustine n'a plus accès au compte Vercel. GitHub Pages était resté actif et ne demande aucun compte de plus. |
 | 2026-12-18 | **La page WOD devient une machine à tirer** (US3.6) : niveau en flammes, quatre cases qui tournent et qu'on garde, cartes d'exercices, fin fêtée, « Défie un ami ». Les règles du générateur et l'adresse ne changent pas. La machine réessaie seule si une graine ne donne rien. | Faustine trouvait la page trop proche d'un formulaire et la veut ludique. Rien n'est enregistré, donc ni points ni classement. SPECS §8. |
+| 2026-12-18 | **Une photo par course** (US1.10) et **comparateur « Le duel »** (US1.9). Les photos sont générées, sans marque de course. Le duel ne désigne pas de gagnant, seulement la course la plus accessible d'après la note globale. | Demande de Faustine. Une note haute veut dire plus dur, pas meilleur. SPECS §9 et §11. |
 
 ## Points ouverts
 

@@ -16,6 +16,7 @@ import {
 import { COUNTRY_LABELS, formatEventDates, todayInParis } from "../lib/dates";
 import { withBase } from "../lib/paths";
 import Gauge from "./Gauge.svelte";
+import RacePhoto from "./RacePhoto.svelte";
 
 interface Props {
 	races: CatalogueRace[];
@@ -151,6 +152,8 @@ $effect(() => {
 	{#each visible as race (race.slug)}
 		{@const next = nextEvent(race, today)}
 		<li class="card">
+			<RacePhoto slug={race.slug} {base} />
+			<div class="body">
 			<div class="head">
 				<div>
 					<h2><a href={withBase(base, `/courses/${race.slug}/`)}>{race.nom}</a></h2>
@@ -191,6 +194,7 @@ $effect(() => {
 			{:else}
 				<p class="next none">Pas de date annoncée</p>
 			{/if}
+			</div>
 		</li>
 	{:else}
 		<li class="empty">Aucune course ne correspond à ces filtres.</li>
@@ -254,7 +258,7 @@ $effect(() => {
 	}
 
 	.cards {
-		max-width: 42rem;
+		max-width: 60rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -264,10 +268,24 @@ $effect(() => {
 	.card {
 		position: relative;
 		display: grid;
-		gap: var(--space-3);
+		gap: var(--space-3) var(--space-4);
 		padding-block: var(--space-4);
 		border-top: 1px solid var(--color-line);
 		background: transparent;
+	}
+
+	.body {
+		display: grid;
+		align-content: start;
+		gap: var(--space-3);
+		min-width: 0;
+	}
+
+	@media (min-width: 48rem) {
+		.card {
+			grid-template-columns: 20rem 1fr;
+			align-items: start;
+		}
 	}
 
 	.head {

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../../components/BaseLayout.astro";
 import Gauge from "../../components/Gauge.svelte";
+import RacePhoto from "../../components/RacePhoto.svelte";
 import {
 	CATEGORIES,
 	CATEGORY_LABELS,
@@ -56,6 +57,7 @@ const toCheck = needsCheck(eventFiles, race.slug);
 <BaseLayout title={race.nom} description={race.pourQui}>
 	<!-- 1. En-tête -->
 	<header class="band hero">
+		<div class="hero-photo"><RacePhoto slug={race.slug} {base} eager /></div>
 		<p class="organizer">{race.organisateur}</p>
 		<h1>{race.nom}</h1>
 		<div class="hero-facts">
@@ -201,6 +203,9 @@ const toCheck = needsCheck(eventFiles, race.slug);
 			<a class="arrow-link" href={withBase(base, wodPresetPath(race.slug))}>Essayer un WOD inspiré de cette course</a>
 		</p>
 		<p>
+			<a class="arrow-link" href={withBase(base, `/comparer/?a=${race.slug}`)}>Comparer avec une autre course</a>
+		</p>
+		<p>
 			<a class="arrow-link" href={withBase(base, "/quiz/")}>Pas sûr que ce soit pour toi ? <strong>Fais le quiz</strong></a>
 		</p>
 	</section>
@@ -232,6 +237,32 @@ const toCheck = needsCheck(eventFiles, race.slug);
 		margin-top: calc(-1 * var(--space-4));
 		padding: var(--space-5) var(--space-3) var(--space-4);
 		border-radius: 0 0 var(--radius) var(--radius);
+	}
+
+	.hero-photo {
+		margin: calc(-1 * var(--space-5)) calc(-1 * var(--space-3)) var(--space-4);
+	}
+
+	@media (min-width: 48rem) {
+		.hero {
+			position: relative;
+			min-height: 22rem;
+			overflow: hidden;
+			padding-right: 46%;
+		}
+
+		.hero-photo {
+			position: absolute;
+			inset: 0 0 0 auto;
+			display: grid;
+			width: 44%;
+			margin: 0;
+		}
+
+		.hero-photo :global(.photo) {
+			height: 100%;
+			aspect-ratio: auto;
+		}
 	}
 
 	.organizer {
