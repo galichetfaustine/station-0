@@ -12,7 +12,7 @@ Trois fonctionnalités :
 
 Cible : France et pays proches. Site en français. Mobile d'abord.
 
-Dépôt : https://github.com/galichetfaustine/station-0 — l'adresse publique sera celle fournie par Vercel après connexion du dépôt.
+Dépôt : https://github.com/galichetfaustine/station-0 — site en ligne : https://station-0.vercel.app
 
 ## Source de vérité
 
@@ -33,7 +33,7 @@ Dépôt : https://github.com/galichetfaustine/station-0 — l'adresse publique s
 | D6 | Générateur : tout aléatoire en 1 clic, verrous optionnels, le time cap (15 ou 20 min) est toujours respecté |
 | D7 | Quiz : 1 course + 1 alternative si son score > 60 % et autre organisateur |
 | D8 | Typos : Barlow Condensed (titres) + Inter (texte), auto-hébergées |
-| D9 | Thème sombre par défaut, clair si le système est en mode clair |
+| D9 | **Thème sombre uniquement** : le mode clair du téléphone ne change pas les pages |
 
 ## Stack
 
@@ -103,14 +103,14 @@ docs/               SPECS.md, DECISIONS.md, adr/, sources-dates.md
 
 | Token | Valeur | Usage |
 | --- | --- | --- |
-| `--color-ink` | `#0B0B0F` | Fond sombre, texte en mode clair |
+| `--color-ink` | `#0B0B0F` | Fond de toutes les pages, texte sur orange et lavande |
 | `--color-orange` | `#FF8A3D` | Actions et CTA uniquement (1 action orange par écran) |
 | `--color-lavender` | `#A99BFF` | Tout ce qui se fait à deux ou en équipe (badges Duo/Équipe) |
 | `--color-cobalt` | `#3D48FF` | Grands aplats (en-têtes de fiche, bandeau de résultat) |
 
 - Utilise les rôles de `src/styles/tokens.css` (`--color-action-bg`, `--color-duo-bg`, `--color-band-bg`…), jamais les couleurs brutes dans les composants.
 - Texte sur orange ou lavande : toujours en encre. Texte sur cobalt : toujours en blanc.
-- En mode clair, orange et lavande uniquement en fond (texte et bordure encre) ; le focus passe en cobalt.
+- Le site entier reste sombre, même si le téléphone est en mode clair. Le contour de focus est orange.
 - Contrastes : 4,5:1 pour le texte, 3:1 pour l'interface. Toute nouvelle combinaison de couleurs s'ajoute à la liste de `src/lib/contrast.test.ts`.
 - Jamais d'information portée par la couleur seule. Zones tactiles ≥ 44 × 44 px.
 
